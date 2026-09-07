@@ -1,6 +1,47 @@
 services:
-  hotelmanagement.api:
-    image: ${DOCKER_REGISTRY-}hotelmanagementapi
+  hotelmanagement-api:
+    container_name: HMS-Api
     build:
       context: .
       dockerfile: HotelManagement.API/Dockerfile
+    ports:
+      - "5010:8080" 
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_HTTP_PORTS=8080
+      - ConnectionStrings__DefaultConnection=${DB_CONNECTION}
+      - JWT__Secret=${JWT_SECRET}
+      - EmailSettings__Sender=${EMAIL_SENDER}
+      - EmailSettings__Username=${EMAIL_USERNAME}
+      - EmailSettings__Password=${EMAIL_PASSWORD}
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    restart: always
+    depends_on:
+      hotelmanagement-DB:
+        condition: service_healthy
+
+  hotelmanagement-DB:
+    container_name: HMS-DB
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      - ACCEPT_EULA=Y
+      - MSSQL_SA_PASSWORD=${SA_PASSWORD}
+    ports:
+      - "1433:1433"
+    volumes:
+      - hotelmanagement-DB-data:/var/opt/mssql
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"${SA_PASSWORD}\" -C -Q \"SELECT 1\" || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: always
+
+volumes:
+  hotelmanagement-DB-data:
+    
