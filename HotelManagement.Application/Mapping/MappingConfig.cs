@@ -1,12 +1,12 @@
 ﻿
 using HotelManagement.Application.Models.Auth;
+using HotelManagement.Application.Models.Guest;
 using HotelManagement.Application.Models.Hotel;
 using HotelManagement.Application.Models.Manager;
 using HotelManagement.Application.Models.Reservation;
 using HotelManagement.Application.Models.Room;
 using HotelManagement.Domain.Entities;
 using Mapster;
-using Microsoft.AspNetCore.Routing.Constraints;
 
 namespace HotelManagement.Application.Mapping
 {
@@ -30,27 +30,7 @@ namespace HotelManagement.Application.Mapping
             config.NewConfig<Reservation, ReservationListForGettingDto>();
             config.NewConfig<ReservationForUpdatingDto, Reservation>();
 
-            config.NewConfig<GuestRegistrationDto, AppUser>()
-                .Map(dest => dest.UserName, src => src.Email)
-                .Map(dest => dest.NormalizedUserName, src => src.Email.ToUpper())
-                .Map(dest => dest.Email, src => src.Email)
-                .Map(dest => dest.NormalizedEmail, src => src.Email.ToUpper())
-                .Map(dest => dest.FirstName, src => src.FirstName)
-                .Map(dest => dest.LastName, src => src.LastName)
-                .Map(dest => dest.PersonalNumber, src => src.PersonalNumber)
-                .Map(dest => dest.PhoneNumber, src => src.PhoneNumber);
-
-            config.NewConfig<ManagerRegistrationDto, AppUser>()
-                .Map(dest => dest.UserName, src => src.Email)
-                .Map(dest => dest.NormalizedUserName, src => src.Email.ToUpper())
-                .Map(dest => dest.Email, src => src.Email)
-                .Map(dest => dest.NormalizedEmail, src => src.Email.ToUpper())
-                .Map(dest => dest.FirstName, src => src.FirstName)
-                .Map(dest => dest.LastName, src => src.LastName)
-                .Map(dest => dest.PersonalNumber, src => src.PersonalNumber)
-                .Map(dest => dest.PhoneNumber, src => src.PhoneNumber);
-
-            config.NewConfig<AdminRegistrationDto, AppUser>()
+            config.NewConfig<RegistrationRequestDto, AppUser>()
                 .Map(dest => dest.UserName, src => src.Email)
                 .Map(dest => dest.NormalizedUserName, src => src.Email.ToUpper())
                 .Map(dest => dest.Email, src => src.Email)
@@ -61,6 +41,7 @@ namespace HotelManagement.Application.Mapping
                 .Map(dest => dest.PhoneNumber, src => src.PhoneNumber);
 
             config.NewConfig<ManagerForGettingDto, AppUser>();
+            config.NewConfig<GuestForGettingDto, AppUser>();
         }
     }
 }

@@ -14,7 +14,7 @@ namespace HotelManagement.API.Controllers
     {
         [Authorize(Roles = "Admin")]
         [HttpPost("register-admin")]
-        public async Task<IActionResult> RegisterAdmin([FromBody] AdminRegistrationDto request)
+        public async Task<IActionResult> RegisterAdmin([FromBody] RegistrationRequestDto request)
         {
             var confirmationBaseUrl = BuildConfirmationBaseUrl(Request);
             var res = await authService.RegisterAdminAsync(request, confirmationBaseUrl);
@@ -30,7 +30,7 @@ namespace HotelManagement.API.Controllers
         }
 
         [HttpPost("register")]
-        public async Task<IActionResult> RegisterGuest([FromBody] GuestRegistrationDto request)
+        public async Task<IActionResult> RegisterGuest([FromBody] RegistrationRequestDto request)
         {
             var confirmationBaseUrl = BuildConfirmationBaseUrl(Request);
             var res = await authService.RegisterGuestAsync(request, confirmationBaseUrl);
@@ -39,6 +39,23 @@ namespace HotelManagement.API.Controllers
                 Message = "Guest Registered Successfully",
                 IsSuccess = true,
                 HttpStatusCode = Convert.ToInt32(HttpStatusCode.Created),
+                Result = res
+            };
+
+            return StatusCode(resp.HttpStatusCode, resp);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpPost("{hotelId}/managers")]
+        public async Task<IActionResult> RegisterManager([FromRoute] int hotelId, [FromBody] RegistrationRequestDto model)
+        {
+            var confirmationBaseUrl = BuildConfirmationBaseUrl(Request);
+            var res = await authService.RegisterManagerAsync(hotelId, model, confirmationBaseUrl);
+            var resp = new CommonResponse()
+            {
+                Message = CommonResponseMessage.SuccessMessage,
+                IsSuccess = true,
+                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
                 Result = res
             };
 
@@ -55,6 +72,23 @@ namespace HotelManagement.API.Controllers
                 IsSuccess = true,
                 HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
                 Result = res
+            };
+
+            return StatusCode(resp.HttpStatusCode, resp);
+        }
+
+        [HttpPost("Logout")]
+        public async Task<IActionResult> LogoutUser()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            await authService.LogoutAsync(userId);
+
+            var resp = new CommonResponse()
+            {
+                Message = CommonResponseMessage.SuccessMessage,
+                IsSuccess = true,
+                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
             };
 
             return StatusCode(resp.HttpStatusCode, resp);
@@ -105,11 +139,60 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
+        [HttpGet("Me")]
+        public async Task<IActionResult> GetUser()
+        {
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var res = await authService.GetGuestByIdAsync(userId);
+            var resp = new CommonResponse()
+            {
+                Message = CommonResponseMessage.SuccessMessage,
+                IsSuccess = true,
+                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
+                Result = res
+            };
+
+            return StatusCode(resp.HttpStatusCode, resp);
+        }
+
         [Authorize(Roles = "Admin")]
-        [HttpDelete("guest/delete-guest")]
-        public async Task<IActionResult> DeleteGuest(string guestId)
+        [HttpGet("Get-Manager/{managerId}")]
+        public async Task<IActionResult> GetManagerById([FromRoute] string managerId)
+        {
+            var res = await authService.GetManagerByIdAsync(managerId);
+            var resp = new CommonResponse()
+            {
+                Message = CommonResponseMessage.SuccessMessage,
+                IsSuccess = true,
+                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
+                Result = res
+            };
+
+            return StatusCode(resp.HttpStatusCode, resp);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("guest/{guestId}/delete-guest")]
+        public async Task<IActionResult> DeleteGuest([FromRoute] string guestId)
         {
             var res = await authService.DeleteGuestAsync(guestId);
+            var resp = new CommonResponse()
+            {
+                Message = CommonResponseMessage.SuccessMessage,
+                IsSuccess = true,
+                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
+                Result = res
+            };
+
+            return StatusCode(resp.HttpStatusCode, resp);
+        }
+
+        [Authorize(Roles = "Admin")]
+        [HttpDelete("managers/{managerId}/delete-manager")]
+        public async Task<IActionResult> DeleteManager([FromRoute] string managerId)
+        {
+            var res = await authService.DeleteManagerAsync(managerId);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,

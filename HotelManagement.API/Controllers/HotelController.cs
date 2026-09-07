@@ -1,5 +1,4 @@
 ﻿using HotelManagement.Application.Contracts.Service;
-using HotelManagement.Application.Models.Auth;
 using HotelManagement.Application.Models.Common;
 using HotelManagement.Application.Models.Hotel;
 using Microsoft.AspNetCore.Authorization;
@@ -10,7 +9,7 @@ namespace HotelManagement.API.Controllers
 {
     [ApiController]
     [Route("api/hotels")]
-    public class HotelController(IHotelService hotelService, IAuthService authService) : ControllerBase
+    public class HotelController(IHotelService hotelService) : ControllerBase
     {
         [Authorize(Roles = "Admon")]
         [HttpPost("create-hotel")]
@@ -53,6 +52,21 @@ namespace HotelManagement.API.Controllers
                 IsSuccess = true,
                 HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
                 Result = hotels
+            };
+
+            return StatusCode(resp.HttpStatusCode, resp);
+        }
+
+        [HttpGet("{hotelId}/get-with-manager")]
+        public async Task<IActionResult> GetHotelWithManager([FromRoute] int hotelId)
+        {
+            var res = await hotelService.GetHotelWithManagerAsync(hotelId);
+            var resp = new CommonResponse()
+            {
+                Message = CommonResponseMessage.SuccessMessage,
+                IsSuccess = true,
+                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
+                Result = res
             };
 
             return StatusCode(resp.HttpStatusCode, resp);
@@ -101,45 +115,6 @@ namespace HotelManagement.API.Controllers
             };
 
             return StatusCode(resp.HttpStatusCode, resp);
-        }
-
-        [Authorize(Roles = "Admin")]
-        [HttpPost("{hotelId}/managers")]
-        public async Task<IActionResult> AddManager([FromRoute] int hotelId, [FromBody] ManagerRegistrationDto model)
-        {
-            var confirmationBaseUrl = BuildConfirmationBaseUrl(Request);
-            var res = await authService.RegisterManagerAsync(hotelId, model, confirmationBaseUrl);
-            var resp = new CommonResponse()
-            {
-                Message = CommonResponseMessage.SuccessMessage,
-                IsSuccess = true,
-                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
-                Result = res
-            };
-
-            return StatusCode(resp.HttpStatusCode, resp);
-        }
-
-        [Authorize(Roles = "Admin")]
-        [HttpDelete("managers/{managerId}/delete-manager")]
-        public async Task<IActionResult> DeleteManager([FromRoute] string managerId)
-        {
-            var res = await authService.DeleteManagerAsync(managerId);
-            var resp = new CommonResponse()
-            {
-                Message = CommonResponseMessage.SuccessMessage,
-                IsSuccess = true,
-                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
-                Result = res
-            };
-
-            return StatusCode(resp.HttpStatusCode, resp);
-        }
-
-        //Private Helper
-        private static string BuildConfirmationBaseUrl(HttpRequest request)
-        {
-            return $"{request.Scheme}://{request.Host}/api/auth/confirm-email";
         }
     }
 }

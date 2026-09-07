@@ -1,0 +1,6 @@
+services:
+  hotelmanagement.api:
+    image: ${DOCKER_REGISTRY-}hotelmanagementapi
+    build:
+      context: .
+      dockerfile: HotelManagement.API/Dockerfile
