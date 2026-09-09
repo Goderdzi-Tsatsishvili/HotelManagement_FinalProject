@@ -1,4 +1,5 @@
 services:
+  #HMS-API
   hotelmanagement-api:
     container_name: HMS-Api
     build:
@@ -10,6 +11,7 @@ services:
       - ASPNETCORE_ENVIRONMENT=Production
       - ASPNETCORE_HTTP_PORTS=8080
       - ConnectionStrings__DefaultConnection=${DB_CONNECTION}
+      - ConnectionStrings__Redis=${REDIS_CONNECTION}
       - JWT__Secret=${JWT_SECRET}
       - EmailSettings__Sender=${EMAIL_SENDER}
       - EmailSettings__Username=${EMAIL_USERNAME}
@@ -24,7 +26,10 @@ services:
     depends_on:
       hotelmanagement-DB:
         condition: service_healthy
+      hotelmanagement-redis:
+        condition: service_healthy
 
+  #HMS-DB
   hotelmanagement-DB:
     container_name: HMS-DB
     image: mcr.microsoft.com/mssql/server:2022-latest
@@ -41,7 +46,19 @@ services:
       timeout: 5s
       retries: 15
     restart: always
+  
+  #HMS-Redis
+  hotelmanagement-redis:
+    image: redis:alpine
+    container_name: HMS-Redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+    restart: always
 
 volumes:
   hotelmanagement-DB-data:
-    

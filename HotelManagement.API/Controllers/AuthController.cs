@@ -16,8 +16,7 @@ namespace HotelManagement.API.Controllers
         [HttpPost("register-admin")]
         public async Task<IActionResult> RegisterAdmin([FromBody] RegistrationRequestDto request)
         {
-            var confirmationBaseUrl = BuildConfirmationBaseUrl(Request);
-            var res = await authService.RegisterAdminAsync(request, confirmationBaseUrl);
+            var res = await authService.RegisterAdminAsync(request);
             var resp = new CommonResponse()
             {
                 Message = "Admin Registered Successfully",
@@ -32,8 +31,7 @@ namespace HotelManagement.API.Controllers
         [HttpPost("register")]
         public async Task<IActionResult> RegisterGuest([FromBody] RegistrationRequestDto request)
         {
-            var confirmationBaseUrl = BuildConfirmationBaseUrl(Request);
-            var res = await authService.RegisterGuestAsync(request, confirmationBaseUrl);
+            var res = await authService.RegisterGuestAsync(request);
             var resp = new CommonResponse()
             {
                 Message = "Guest Registered Successfully",
@@ -47,10 +45,9 @@ namespace HotelManagement.API.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost("{hotelId}/managers")]
-        public async Task<IActionResult> RegisterManager([FromRoute] int hotelId, [FromBody] RegistrationRequestDto model)
+        public async Task<IActionResult> RegisterManager([FromRoute] int hotelId, [FromBody] RegistrationRequestDto request)
         {
-            var confirmationBaseUrl = BuildConfirmationBaseUrl(Request);
-            var res = await authService.RegisterManagerAsync(hotelId, model, confirmationBaseUrl);
+            var res = await authService.RegisterManagerAsync(hotelId, request);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,
@@ -125,10 +122,10 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [HttpGet("confirm-email")]
-        public async Task<IActionResult> ConfirmEmail([FromQuery] string userId, [FromQuery] string token)
+        [HttpPost("confirm-email")]
+        public async Task<IActionResult> ConfirmEmail([FromBody]EmailConfirmationDto model)
         {
-            await authService.ConfirmEmailAsync(userId, token);
+            await authService.ConfirmEmailAsync(model);
             var resp = new CommonResponse()
             {
                 Message = "Email Confirmed Successfully",
@@ -218,12 +215,6 @@ namespace HotelManagement.API.Controllers
             };
 
             return StatusCode(resp.HttpStatusCode, resp);
-        }
-
-        //Private Helper
-        private static string BuildConfirmationBaseUrl(HttpRequest request)
-        {
-            return $"{request.Scheme}://{request.Host}/api/auth/confirm-email";
         }
     }
 }

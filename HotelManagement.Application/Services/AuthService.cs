@@ -1,9 +1,7 @@
-﻿
-using HotelManagement.Application.Contracts.Persistence;
+﻿using HotelManagement.Application.Contracts.Persistence;
 using HotelManagement.Application.Contracts.Service;
 using HotelManagement.Application.Exceptions;
 using HotelManagement.Application.Models.Auth;
-using HotelManagement.Application.Models.Common;
 using HotelManagement.Application.Models.Guest;
 using HotelManagement.Application.Models.Manager;
 using HotelManagement.Domain.Entities;
@@ -18,6 +16,7 @@ namespace HotelManagement.Application.Services
         IRefreshTokenRepository refreshTokenRepo,
         IJwtTokenGenerator jwtGenerator,
         IConfiguration config,
+        IOtpService otpService,
         IEmailService emailService,
         IHotelService hotelService,
         IReservationService reservationService,
@@ -32,15 +31,14 @@ namespace HotelManagement.Application.Services
         private const string _guestRole = "Guest";
         private const string _confirmEmailTitle = "Confirm Email";
 
-        public async Task<string> RegisterGuestAsync(RegistrationRequestDto request, string accountConfirmationUrl = null)
+        public async Task<string> RegisterGuestAsync(RegistrationRequestDto request)
         {
             return await RegisterUserAsync(
                 request,
-                _guestRole,
-                accountConfirmationUrl);
+                _guestRole);
         }
 
-        public async Task<string> RegisterManagerAsync(int hotelId, RegistrationRequestDto request, string accountConfirmationUrl = null)
+        public async Task<string> RegisterManagerAsync(int hotelId, RegistrationRequestDto request)
         {
             var hotel = await hotelService.GetHotelAsync(hotelId);
 
@@ -48,8 +46,7 @@ namespace HotelManagement.Application.Services
             
             var userId = await RegisterUserAsync(
                 request,
-                _managerRole,
-                accountConfirmationUrl);
+                _managerRole);
 
             var manager = await userManager.FindByIdAsync(userId);
 
@@ -60,12 +57,11 @@ namespace HotelManagement.Application.Services
             return userId;
         }
 
-        public async Task<string> RegisterAdminAsync(RegistrationRequestDto request, string accountConfirmationUrl = null)
+        public async Task<string> RegisterAdminAsync(RegistrationRequestDto request)
         {
             return await RegisterUserAsync(
                 request,
-                _adminRole,
-                accountConfirmationUrl);
+                _adminRole);
         }
         
         public async Task<LoginResponseDto> LoginAsync(LoginRequestDto loginRequestDto)
@@ -141,21 +137,25 @@ namespace HotelManagement.Application.Services
             await refreshTokenRepo.SaveAsync();
         }
 
-        public async Task ConfirmEmailAsync(string userId, string token)
+        public async Task ConfirmEmailAsync(EmailConfirmationDto model)
         {
-            if (string.IsNullOrWhiteSpace(userId) || string.IsNullOrWhiteSpace(token))
+            if (string.IsNullOrWhiteSpace(model.Email) || string.IsNullOrWhiteSpace(model.Otp))
                 throw new BadRequestException(
-                    "User id and token are required parameters for email confirmation");
+                    "User id and otp are required parameters for email confirmation");
 
-            var user = await userManager.FindByIdAsync(userId);
+            var user = await userManager.FindByEmailAsync(model.Email);
 
             if (user == null)
                 throw new BadRequestException("User not found");
 
-            var result = await userManager.ConfirmEmailAsync(user, token);
+            var isValidOtp = await otpService.ValidateOtpAsync(user.Id, model.Otp);
 
-            if (!result.Succeeded)
-                throw new BadRequestException(result.Errors.First().Description);
+            if (!isValidOtp) throw new BadRequestException("Invalid or expired activation code");
+
+            user.EmailConfirmed = true;
+            var updateResult = await userManager.UpdateAsync(user);
+
+            if (!updateResult.Succeeded) throw new BadRequestException(updateResult.Errors.First().Description);
 
             await userManager.SetLockoutEnabledAsync(user, true);
             await userManager.SetLockoutEndDateAsync(user, DateTimeOffset.Now);
@@ -264,23 +264,14 @@ namespace HotelManagement.Application.Services
             };
         }
 
-        private static string BuildAccountConfirmationUrl(string accountConfirmationUrl, AppUser userToReturn, string token)
-        {
-            return $"{accountConfirmationUrl}" +
-                   $"?userId={Uri.EscapeDataString(userToReturn.Id)}" +
-                   $"&token={Uri.EscapeDataString(token)}";
-        }
-        private static string EmailConfirmationBody(string confirmationUrl)
+        private static string EmailConfirmationBody(string otp)
         {
             return $@"
                 <h2>Account Activation</h2>
-                <p>Your administrator account has been created.</p>
-                <p>Please click the link below to activate your account:</p>
-                <p>
-                    <a href=""{confirmationUrl}"">
-                        Activate Account
-                    </a>
-                </p>";
+                <p>Your account has been created.</p>
+                <p>Please use the following 6-digit activation code to verify your account:</p>
+                <h1 style=""letter-spacing: 5px; color: #2d3748;"">{otp}</h1>
+                <p>This code will expire in 5 minutes.</p>";
         }
         private async Task EnsureRoleExistsAsync(string role)
         {
@@ -290,8 +281,7 @@ namespace HotelManagement.Application.Services
 
         private async Task<string> RegisterUserAsync(
             RegistrationRequestDto registrationRequestDto,
-            string role,
-            string accountConfirmationUrl = null)
+            string role)
             
         {
             var user = mapper.Map<AppUser>(registrationRequestDto);
@@ -311,18 +301,12 @@ namespace HotelManagement.Application.Services
 
             await userManager.AddToRoleAsync(user, role);
 
-            var confirmationToken =
-                await userManager.GenerateEmailConfirmationTokenAsync(user);
-
-            var confirmationUrl = BuildAccountConfirmationUrl(
-                accountConfirmationUrl,
-                user,
-                confirmationToken);
+            var otp = await otpService.GenerateAndSaveOtpAsync(user.Id, TimeSpan.FromMinutes(5));
 
             var emailResponse = await emailService.Send(
                 user.Email,
                 _confirmEmailTitle,
-                EmailConfirmationBody(confirmationUrl));
+                EmailConfirmationBody(otp));
 
             if (!emailResponse.success)
                 throw new InternalServerException(emailResponse.error.Message);

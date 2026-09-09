@@ -7,14 +7,14 @@ namespace HotelManagement.Application.Contracts.Service
 {
     public interface IAuthService
     {
-        Task<string> RegisterGuestAsync(RegistrationRequestDto request, string accountConfirmationUrl = null);
-        Task<string> RegisterManagerAsync(int hotelId, RegistrationRequestDto request, string accountConfirmationUrl = null);
-        Task<string> RegisterAdminAsync(RegistrationRequestDto request, string accountConfirmationUrl = null);
+        Task<string> RegisterGuestAsync(RegistrationRequestDto request);
+        Task<string> RegisterManagerAsync(int hotelId, RegistrationRequestDto request);
+        Task<string> RegisterAdminAsync(RegistrationRequestDto request);
         Task<LoginResponseDto> LoginAsync(LoginRequestDto request);
         Task LogoutAsync(string userId);
         Task<LoginResponseDto> RefreshTokenAsync(string refreshToken);
         Task RevokeRefreshTokenAsync(string refreshToken);
-        Task ConfirmEmailAsync(string userId, string token);
+        Task ConfirmEmailAsync(EmailConfirmationDto model);
         Task ResetPasswordAsync(string userId, string newPassword);
         Task<GuestForGettingDto> GetGuestByIdAsync(string guestId);
         Task<ManagerForGettingDto> GetManagerByIdAsync(string managerId);
