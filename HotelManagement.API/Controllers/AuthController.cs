@@ -59,7 +59,7 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [HttpPatch("login")]
+        [HttpPost("login")]
         public async Task<IActionResult> LoginUser([FromBody] LoginRequestDto request)
         {
             var res = await authService.LoginAsync(request);
