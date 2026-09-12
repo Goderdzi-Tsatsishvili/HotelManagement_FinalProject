@@ -1,7 +1,6 @@
 ﻿using HotelManagement.Application.Contracts.Service;
 using HotelManagement.Application.Models.Auth;
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 using System.Security.Claims;
@@ -63,12 +62,15 @@ namespace HotelManagement.API.Controllers
         public async Task<IActionResult> LoginUser([FromBody] LoginRequestDto request)
         {
             var res = await authService.LoginAsync(request);
+
+            SetRefreshTokenCookie(res.RefreshToken);
+
             var resp = new CommonResponse()
             {
                 Message = "User Logged-in Successfully",
                 IsSuccess = true,
                 HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
-                Result = res
+                Result = res.AccessToken
             };
 
             return StatusCode(resp.HttpStatusCode, resp);
@@ -80,6 +82,19 @@ namespace HotelManagement.API.Controllers
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
             await authService.LogoutAsync(userId);
+
+            if (Request.Cookies.TryGetValue("refreshToken", out string? refreshToken))
+            {
+                await authService.RevokeRefreshTokenAsync(refreshToken);
+            }
+
+            Response.Cookies.Delete("refreshToken", new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Path = "/api/auth"
+            });
 
             var resp = new CommonResponse()
             {
@@ -94,14 +109,16 @@ namespace HotelManagement.API.Controllers
         [HttpPost("refresh-token")]
         public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequestDto model)
         {
-            var result = await authService.RefreshTokenAsync(model.RefreshToken);
+            var res = await authService.RefreshTokenAsync(model.RefreshToken);
+
+            SetRefreshTokenCookie(res.RefreshToken);
 
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,
                 IsSuccess = true,
                 HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
-                Result = result
+                Result = res.AccessToken
             };
 
             return StatusCode(resp.HttpStatusCode, resp);
@@ -215,6 +232,21 @@ namespace HotelManagement.API.Controllers
             };
 
             return StatusCode(resp.HttpStatusCode, resp);
+        }
+
+        //Private Helper
+        private void SetRefreshTokenCookie(string refreshToken)
+        {
+            var cookieOptions = new CookieOptions
+            {
+                HttpOnly = true,
+                Secure = true,
+                SameSite = SameSiteMode.Strict,
+                Expires = DateTimeOffset.UtcNow.AddDays(10),
+                Path = "/api/auth"
+            };
+
+            Response.Cookies.Append("refreshToken", refreshToken, cookieOptions);
         }
     }
 }
