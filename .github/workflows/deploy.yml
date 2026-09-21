@@ -38,13 +38,24 @@ jobs:
     if: github.ref == 'refs/heads/main'
 
     steps:
+      - name: Copy docker-compose.yml to VM
+        uses: appleboy/scp-action@v1.0.0
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          port: 10149
+          source: "docker-compose.yml"
+          target: "~/app"
+
+
       - name: Deploy Image to VM via SSH
         uses: appleboy/ssh-action@v1.0.3
         with:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
-          port: 26639
+          port: 10149
           script: |
             cd ~/app
 
