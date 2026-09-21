@@ -48,6 +48,8 @@ jobs:
           script: |
             cd ~/app
 
+            echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
             cat << 'EOF' > .env
             SA_PASSWORD=${{ secrets.SA_PASSWORD }}
             DB_CONNECTION=${{ secrets.DB_CONNECTION }}
