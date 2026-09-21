@@ -2,9 +2,7 @@ services:
   #HMS-API
   hotelmanagement-api:
     container_name: HMS-Api
-    build:
-      context: .
-      dockerfile: HotelManagement.API/Dockerfile
+    image: ghcr.io/goderdzi-tsatsishvili/hotelmanagement_finalproject/api:latest
     ports:
       - "5010:8080" 
     environment:

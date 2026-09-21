@@ -1,0 +1,57 @@
+name: Build Container and Deploy to Ubuntu VM
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and Push API Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: .
+          file: ./HotelManagement.API/Dockerfile
+          push: true
+          tags: ghcr.io/goderdzi-tsatsishvili/hotelmanagement_finalproject/api:latest
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - name: Deploy Image to VM via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VM_HOST }}
+          username: ${{ secrets.VM_USER }}
+          key: ${{ secrets.VM_SSH_KEY }}
+          script: |
+            cd ~/app
+
+            cat << 'EOF' > .env
+            SA_PASSWORD=${{ secrets.SA_PASSWORD }}
+            DB_CONNECTION=${{ secrets.DB_CONNECTION }}
+            REDIS_CONNECTION=${{ secrets.REDIS_CONNECTION }}
+            JWT_SECRET=${{ secrets.JWT_SECRET }}
+            EMAIL_SENDER=${{ secrets.EMAIL_SENDER }}
+            EMAIL_USERNAME=${{ secrets.EMAIL_USERNAME }}
+            EMAIL_PASSWORD=${{ secrets.EMAIL_PASSWORD }}
+            EOF
+
+            docker compose pull
+            docker compose up -d --remove-orphans
