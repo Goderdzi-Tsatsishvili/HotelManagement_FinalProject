@@ -171,6 +171,32 @@ namespace HotelManagement.Infrastructure.Migrations
                         });
                 });
 
+            modelBuilder.Entity("HotelManagement.Domain.Entities.HotelImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("HotelId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HotelId");
+
+                    b.ToTable("HotelImages");
+                });
+
             modelBuilder.Entity("HotelManagement.Domain.Entities.RefreshToken", b =>
                 {
                     b.Property<Guid>("Id")
@@ -291,6 +317,32 @@ namespace HotelManagement.Infrastructure.Migrations
                             Name = "Room 3",
                             Price = 160.50m
                         });
+                });
+
+            modelBuilder.Entity("HotelManagement.Domain.Entities.RoomImage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RoomId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RoomId");
+
+                    b.ToTable("RoomImages");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -435,6 +487,17 @@ namespace HotelManagement.Infrastructure.Migrations
                     b.Navigation("ManagerHotel");
                 });
 
+            modelBuilder.Entity("HotelManagement.Domain.Entities.HotelImage", b =>
+                {
+                    b.HasOne("HotelManagement.Domain.Entities.Hotel", "Hotel")
+                        .WithMany("HotelImages")
+                        .HasForeignKey("HotelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hotel");
+                });
+
             modelBuilder.Entity("HotelManagement.Domain.Entities.RefreshToken", b =>
                 {
                     b.HasOne("HotelManagement.Domain.Entities.AppUser", "User")
@@ -485,6 +548,17 @@ namespace HotelManagement.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("RoomHotel");
+                });
+
+            modelBuilder.Entity("HotelManagement.Domain.Entities.RoomImage", b =>
+                {
+                    b.HasOne("HotelManagement.Domain.Entities.Room", "Room")
+                        .WithMany("RoomImages")
+                        .HasForeignKey("RoomId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Room");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -547,6 +621,8 @@ namespace HotelManagement.Infrastructure.Migrations
 
             modelBuilder.Entity("HotelManagement.Domain.Entities.Hotel", b =>
                 {
+                    b.Navigation("HotelImages");
+
                     b.Navigation("Managers");
 
                     b.Navigation("Rooms");
@@ -560,6 +636,8 @@ namespace HotelManagement.Infrastructure.Migrations
             modelBuilder.Entity("HotelManagement.Domain.Entities.Room", b =>
                 {
                     b.Navigation("ReservationRooms");
+
+                    b.Navigation("RoomImages");
                 });
 #pragma warning restore 612, 618
         }

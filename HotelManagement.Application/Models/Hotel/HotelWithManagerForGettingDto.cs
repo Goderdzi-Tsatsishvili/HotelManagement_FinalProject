@@ -1,4 +1,5 @@
 ﻿
+using HotelManagement.Application.Models.Cloudinary;
 using HotelManagement.Application.Models.Manager;
 
 namespace HotelManagement.Application.Models.Hotel
@@ -11,6 +12,7 @@ namespace HotelManagement.Application.Models.Hotel
         public string Country { get; set; }
         public string City { get; set; }
         public string Address { get; set; }
-        public ICollection<ManagerForGettingDto> Managers { get; set; }
+        public List<ImageDto> HotelImages { get; set; }
+        public List<ManagerForGettingDto> Managers { get; set; }
     }
 }

@@ -11,9 +11,9 @@ namespace HotelManagement.API.Controllers
     [Route("api/hotels")]
     public class HotelController(IHotelService hotelService) : ControllerBase
     {
-        [Authorize(Roles = "Admon")]
+        [Authorize(Roles = "Admin")]
         [HttpPost("create-hotel")]
-        public async Task<IActionResult> CreateNewHotel([FromBody] HotelForCreatingDto model)
+        public async Task<IActionResult> CreateNewHotel([FromForm] HotelForCreatingDto model)
         {
             var newHotel = await hotelService.CreateNewHotelAsync(model);
             var resp = new CommonResponse()
@@ -73,9 +73,9 @@ namespace HotelManagement.API.Controllers
         }
 
         [HttpGet("search")]
-        public async Task<IActionResult> GetHotelsBySearch([FromQuery] string? countryName, [FromQuery] string? city, [FromQuery] int? rating, [FromQuery] PagedRequestDto model)
+        public async Task<IActionResult> GetHotelsBySearch([FromQuery] HotelForGettingBySearchDto searchParams, [FromQuery] PagedRequestDto model)
         {
-            var hotels = await hotelService.GetAllHotelsBySearchParamsAsync(countryName, city, rating, model);
+            var hotels = await hotelService.GetAllHotelsBySearchParamsAsync(searchParams, model);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,

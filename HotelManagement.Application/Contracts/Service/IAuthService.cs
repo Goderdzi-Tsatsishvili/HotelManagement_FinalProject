@@ -15,7 +15,8 @@ namespace HotelManagement.Application.Contracts.Service
         Task<LoginResponseDto> RefreshTokenAsync(string refreshToken);
         Task RevokeRefreshTokenAsync(string refreshToken);
         Task ConfirmEmailAsync(EmailConfirmationDto model);
-        Task ResetPasswordAsync(string userId, string newPassword);
+        Task PasswordResetRequestAsync(string userEmail);
+        Task ResetPasswordAsync(PasswordResetDto model);
         Task<GuestForGettingDto> GetGuestByIdAsync(string guestId);
         Task<ManagerForGettingDto> GetManagerByIdAsync(string managerId);
         Task<int> DeleteManagerAsync(string managerId);

@@ -7,11 +7,11 @@ namespace HotelManagement.Application.Services
 {
     public class OtpService(IDistributedCache cache) : IOtpService
     {
-        public async Task<string> GenerateAndSaveOtpAsync(string userId, TimeSpan? expiration = null)
+        public async Task<string> GenerateAndSaveOtpAsync(string email, TimeSpan? expiration = null)
         {
             var otp = RandomNumberGenerator.GetInt32(100000, 1000000).ToString();
 
-            var key = $"otp:{userId}";
+            var key = $"otp:{email}";
             var options = new DistributedCacheEntryOptions
             {
                 AbsoluteExpirationRelativeToNow = expiration ?? TimeSpan.FromMinutes(5)
@@ -22,9 +22,9 @@ namespace HotelManagement.Application.Services
             return otp;
         }
 
-        public async Task<bool> ValidateOtpAsync(string userId, string inputOtp)
+        public async Task<bool> ValidateOtpAsync(string email, string inputOtp)
         {
-            var key = $"otp:{userId}";
+            var key = $"otp:{email}";
             var storedOtp = await cache.GetStringAsync(key);
 
             if (storedOtp == null || storedOtp != inputOtp)

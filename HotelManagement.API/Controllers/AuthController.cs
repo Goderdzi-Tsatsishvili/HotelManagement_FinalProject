@@ -140,7 +140,7 @@ namespace HotelManagement.API.Controllers
         }
 
         [HttpPost("confirm-email")]
-        public async Task<IActionResult> ConfirmEmail([FromBody]EmailConfirmationDto model)
+        public async Task<IActionResult> ConfirmEmail([FromBody] EmailConfirmationDto model)
         {
             await authService.ConfirmEmailAsync(model);
             var resp = new CommonResponse()
@@ -218,12 +218,24 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [HttpPost("reset-password")]
-        public async Task<IActionResult> ResetPassword([FromBody] string newPassword)
+        [HttpPost("forgot-password")]
+        public async Task<IActionResult> PasswordResetRequest([FromBody] string email)
         {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            await authService.PasswordResetRequestAsync(email);
+            var resp = new CommonResponse()
+            {
+                Message = CommonResponseMessage.SuccessMessage,
+                IsSuccess = true,
+                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK)
+            };
 
-            await authService.ResetPasswordAsync(userId, newPassword);
+            return StatusCode(resp.HttpStatusCode, resp);
+        }
+
+        [HttpPost("reset-password")]
+        public async Task<IActionResult> ResetPassword([FromBody] PasswordResetDto model)
+        {
+            await authService.ResetPasswordAsync(model);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,

@@ -25,7 +25,6 @@ namespace HotelManagement.Application.Services
         IMapper mapper
         ) : IAuthService
     {
-
         private const string _adminRole = "Admin";
         private const string _managerRole = "Manager";
         private const string _guestRole = "Guest";
@@ -148,7 +147,7 @@ namespace HotelManagement.Application.Services
             if (user == null)
                 throw new BadRequestException("User not found");
 
-            var isValidOtp = await otpService.ValidateOtpAsync(user.Id, model.Otp);
+            var isValidOtp = await otpService.ValidateOtpAsync(user.Email, model.Otp);
 
             if (!isValidOtp) throw new BadRequestException("Invalid or expired activation code");
 
@@ -162,15 +161,28 @@ namespace HotelManagement.Application.Services
             await userManager.ResetAccessFailedCountAsync(user);
         }
 
-        public async Task ResetPasswordAsync(string userId, string newPassword)
+        public async Task PasswordResetRequestAsync(string userEmail)
         {
-            var user = await userManager.FindByIdAsync(userId);
+            var user = await userManager.FindByEmailAsync(userEmail);
+
+            if (user is null) throw new NotFoundException("User not found");
+
+            var email = await SendEmailAsync(user.Email);
+        }
+
+        public async Task ResetPasswordAsync(PasswordResetDto model)
+        {
+            var user = await userManager.FindByEmailAsync(model.Email);
 
             if (user is null) throw new NotFoundException($"User '{user.FirstName} {user.LastName}' Not Fount");
 
+            var isValidOtp = await otpService.ValidateOtpAsync(user.Email, model.Otp);
+
+            if (!isValidOtp) throw new BadRequestException("Invalid or expired activation code");
+
             var token = await userManager.GeneratePasswordResetTokenAsync(user);
 
-            var result = await userManager.ResetPasswordAsync(user, token, newPassword);
+            var result = await userManager.ResetPasswordAsync(user, token, model.NewPassword);
 
             if (!result.Succeeded) throw new BadRequestException(result.Errors.First().Description);
         }
@@ -236,7 +248,7 @@ namespace HotelManagement.Application.Services
 
             var result = await reservationService.HasActiveOrUpcomingReservations(guestId);
 
-            if (result == null) throw new NotFoundException($"The guest '{guest.FirstName} {guest.LastName}' doesnt have any reservations");
+            if (result == false) throw new NotFoundException($"The guest '{guest.FirstName} {guest.LastName}' doesnt have any reservations");
 
             return 1;
         }
@@ -263,13 +275,11 @@ namespace HotelManagement.Application.Services
                 RefreshToken = refreshToken.Token
             };
         }
-
         private static string EmailConfirmationBody(string otp)
         {
             return $@"
-                <h2>Account Activation</h2>
-                <p>Your account has been created.</p>
-                <p>Please use the following 6-digit activation code to verify your account:</p>
+                <h2>Account Verification</h2>
+                <p>Please use the following 6-digit verification code to verify your account:</p>
                 <h1 style=""letter-spacing: 5px; color: #2d3748;"">{otp}</h1>
                 <p>This code will expire in 5 minutes.</p>";
         }
@@ -278,11 +288,21 @@ namespace HotelManagement.Application.Services
             if (!await roleManager.RoleExistsAsync(role))
                 await roleManager.CreateAsync(new IdentityRole(role));
         }
+        private async Task<bool> SendEmailAsync(string email)
+        {
+            var otp = await otpService.GenerateAndSaveOtpAsync(email, TimeSpan.FromMinutes(5));
 
-        private async Task<string> RegisterUserAsync(
-            RegistrationRequestDto registrationRequestDto,
-            string role)
-            
+            var emailResponse = await emailService.Send(
+                email,
+                _confirmEmailTitle,
+                EmailConfirmationBody(otp));
+
+            if (!emailResponse.success)
+                throw new InternalServerException(emailResponse.error.Message);
+
+            return true;
+        }
+        private async Task<string> RegisterUserAsync(RegistrationRequestDto registrationRequestDto, string role)  
         {
             var user = mapper.Map<AppUser>(registrationRequestDto);
 
@@ -301,15 +321,9 @@ namespace HotelManagement.Application.Services
 
             await userManager.AddToRoleAsync(user, role);
 
-            var otp = await otpService.GenerateAndSaveOtpAsync(user.Id, TimeSpan.FromMinutes(5));
+            var email = await SendEmailAsync(user.Email);
 
-            var emailResponse = await emailService.Send(
-                user.Email,
-                _confirmEmailTitle,
-                EmailConfirmationBody(otp));
-
-            if (!emailResponse.success)
-                throw new InternalServerException(emailResponse.error.Message);
+            if (!email) throw new BadRequestException("Email Couldn't be sent");
 
             return user.Id;
         }

@@ -2,6 +2,7 @@
 using HotelManagement.Application.Models.Common;
 using HotelManagement.Application.Models.Room;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
 
@@ -27,14 +28,9 @@ namespace HotelManagement.API.Controllers
         }
 
         [HttpGet("{hotelId}/rooms/get-by-price")]
-        public async Task<IActionResult> GetRoomByPriceRange(
-            [FromRoute] int hotelId, 
-            [FromQuery] PagedRequestDto parameters, 
-            [FromQuery] decimal minPrice, 
-            [FromQuery] decimal maxPrice, 
-            [FromQuery] DateTime date)
+        public async Task<IActionResult> GetRoomByPriceRange([FromRoute] int hotelId, [FromQuery] PagedRequestDto parameters, [FromQuery] RoomForGettingBySearchDto searchParams)
         {
-            var res = await roomService.GetRoomsByPriceAndAvailabilityAsync(hotelId, parameters, minPrice, maxPrice, date);
+            var res = await roomService.GetRoomsByPriceAndAvailabilityAsync(hotelId, parameters, searchParams);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,
@@ -78,9 +74,9 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [Authorize(Roles = "Manager")]
+        [Authorize(Roles = "Manager ,Admin")]
         [HttpPost("{hotelId}/rooms/create-new-room")]
-        public async Task<IActionResult> CreateRoom([FromRoute] int hotelId, [FromBody] RoomForCreatingDto model)
+        public async Task<IActionResult> CreateRoom([FromRoute] int hotelId, [FromForm] RoomForCreatingDto model)
         {
             var res = await roomService.CreateNewRoomAsync(hotelId, model);
             var resp = new CommonResponse()

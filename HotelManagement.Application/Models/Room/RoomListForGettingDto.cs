@@ -1,4 +1,7 @@
 ﻿
+using HotelManagement.Application.Models.Cloudinary;
+using Microsoft.AspNetCore.Http;
+
 namespace HotelManagement.Application.Models.Room
 {
     public class RoomListForGettingDto
@@ -6,6 +9,7 @@ namespace HotelManagement.Application.Models.Room
         public int Id { get; set; }
         public string Name { get; set; }
         public decimal Price { get; set; }
+        public List<ImageDto> RoomImages { get; set; }
         public int HotelId { get; set; }
     }
 }

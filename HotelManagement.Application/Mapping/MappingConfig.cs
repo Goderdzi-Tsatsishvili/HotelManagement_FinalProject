@@ -1,5 +1,6 @@
 ﻿
 using HotelManagement.Application.Models.Auth;
+using HotelManagement.Application.Models.Cloudinary;
 using HotelManagement.Application.Models.Guest;
 using HotelManagement.Application.Models.Hotel;
 using HotelManagement.Application.Models.Manager;
@@ -14,13 +15,22 @@ namespace HotelManagement.Application.Mapping
     {
         public void Register(TypeAdapterConfig config)
         {
-            config.NewConfig<HotelForCreatingDto, Hotel>();
+            config.NewConfig<HotelForCreatingDto, Hotel>()
+                .Ignore(dest => dest.HotelImages);
             config.NewConfig<Hotel, HotelForGettingDto>();
             config.NewConfig<HotelForUpdatingDto, Hotel>();
             config.NewConfig<Hotel, HotelListForGettingDto>();
             config.NewConfig<Hotel, HotelWithManagerForGettingDto>();
+            config.NewConfig<Hotel, HotelForGettingBySearchDto>()
+                .Map(dest => dest.CountryName, src => src.Country);
 
-            config.NewConfig<RoomForCreatingDto, Room>();
+            config.NewConfig<CloudinaryUploadResult, HotelImage>()
+                .Map(dest => dest.Url, src => src.Url);
+            config.NewConfig<CloudinaryUploadResult, RoomImage>()
+                .Map(dest => dest.Url, src => src.Url);
+
+            config.NewConfig<RoomForCreatingDto, Room>()
+                .Ignore(dest => dest.RoomImages);
             config.NewConfig<Room, RoomForGettingDto>();
             config.NewConfig<Room, RoomListForGettingDto>();
             config.NewConfig<RoomForUpdatingDto, Room>();

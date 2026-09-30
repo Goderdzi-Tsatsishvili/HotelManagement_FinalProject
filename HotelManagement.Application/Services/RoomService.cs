@@ -11,7 +11,7 @@ using System.Linq.Expressions;
 
 namespace HotelManagement.Application.Services
 {
-    public class RoomService(IRoomRepository roomRepo, IMapper mapper) : IRoomService
+    public class RoomService(IRoomRepository roomRepo, IMapper mapper, IRoomImageRepo roomImageRepo, ICloudinaryService cloudinaryService) : IRoomService
     {
         public async Task<int> CreateNewRoomAsync(int hotelId, RoomForCreatingDto model)
         {
@@ -20,6 +20,19 @@ namespace HotelManagement.Application.Services
 
             var newRoom = mapper.Map<Room>(model);
             newRoom.HotelId = hotelId;
+
+            if(model.RoomImages is { Count: > 0 })
+            {
+                var uploadResults = await cloudinaryService.UploadRoomImagesAsync(model.RoomImages);
+
+                foreach(var upload in uploadResults)
+                {
+                    var image = mapper.Map<RoomImage>(upload);
+
+                    newRoom.RoomImages.Add(image);
+                }
+            }
+
             await roomRepo.AddAsync(newRoom);
             return await roomRepo.SaveAsync();
         }
@@ -31,7 +44,9 @@ namespace HotelManagement.Application.Services
             var room = await roomRepo.GetAsync(
                 filter: r => r.Id == roomId
                 &&
-                r.HotelId == hotelId);
+                r.HotelId == hotelId,
+                include: r => r
+                    .Include(r => r.RoomImages));
 
             if (room is null) throw new NotFoundException($"Room with the Id {roomId} not found");
             return mapper.Map<RoomForGettingDto>(room);
@@ -44,7 +59,8 @@ namespace HotelManagement.Application.Services
                 orderBy: BuildOrderBy(parameters.SortBy),
                 ascending: parameters.Ascending,
                 pageNumber: parameters.PageNumber,
-                pageSize: parameters.PageSize);
+                pageSize: parameters.PageSize,
+                includes: r => r.RoomImages);
 
             return MapToPagedResponse(rooms, parameters);
         }
@@ -55,32 +71,29 @@ namespace HotelManagement.Application.Services
                 orderBy: BuildOrderBy(parameters.SortBy),
                 ascending: parameters.Ascending,
                 pageSize: parameters.PageSize,
-                pageNumber: parameters.PageNumber);
+                pageNumber: parameters.PageNumber,
+                includes: r => r.RoomImages);
 
             return MapToPagedResponse(rooms, parameters);
         }
 
-        public async Task<PagedResponseDto<RoomListForGettingDto>> GetRoomsByPriceAndAvailabilityAsync(
-            int hotelId,
-            PagedRequestDto parameters,
-            decimal? minprice,
-            decimal? maxprice,
-            DateTime date)
+        public async Task<PagedResponseDto<RoomListForGettingDto>> GetRoomsByPriceAndAvailabilityAsync(int hotelId, PagedRequestDto parameters, RoomForGettingBySearchDto searchParams)
         {
             if (hotelId <= 0) throw new BadRequestException("HotelId cannot be less than or equal to 0");
-            if (minprice <= 0) throw new BadRequestException("MinPrice cannot be less than or equal to 0");
-            if (maxprice <= 0) throw new BadRequestException("MaxPrice cannot be less than or eqaul to 0");
+            if (searchParams.MinPrice <= 0) throw new BadRequestException("MinPrice cannot be less than or equal to 0");
+            if (searchParams.MaxPrice <= 0) throw new BadRequestException("MaxPrice cannot be less than or eqaul to 0");
 
             var rooms = await roomRepo.GetAllAsync(
                 filter: r => r.HotelId == hotelId &&
-                             (!minprice.HasValue || r.Price >= minprice.Value) &&
-                             (!maxprice.HasValue || r.Price <= maxprice.Value) &&
-                             !r.ReservationRooms.Any(rr => rr.Reservation.CheckInDate <= date &&
-                                                     rr.Reservation.CheckOutDate > date),
+                             (!searchParams.MinPrice.HasValue || r.Price >= searchParams.MinPrice.Value) &&
+                             (!searchParams.MaxPrice.HasValue || r.Price <= searchParams.MaxPrice.Value) &&
+                             !r.ReservationRooms.Any(rr => rr.Reservation.CheckInDate <= searchParams.Date &&
+                                                     rr.Reservation.CheckOutDate > searchParams.Date),
                 orderBy: BuildOrderBy(parameters.SortBy),
                 ascending: parameters.Ascending,
                 pageNumber: parameters.PageNumber,
-                pageSize: parameters.PageSize);
+                pageSize: parameters.PageSize,
+                includes: r => r.RoomImages);
 
             return MapToPagedResponse(rooms, parameters);
         }

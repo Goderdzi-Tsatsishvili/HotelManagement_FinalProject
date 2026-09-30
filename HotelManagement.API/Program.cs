@@ -80,6 +80,8 @@ builder.Services.AddScoped<IRoomRepository, RoomRepository>();
 builder.Services.AddScoped<IReservationRepository, ReservationRepository>();
 builder.Services.AddScoped<IReservationRoomRepository, ReservationRoomRepository>();
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
+builder.Services.AddScoped<IHotelImageRepo, HotelImageRepo>();
+builder.Services.AddScoped<IRoomImageRepo, RoomImageRepo>();
 
 //Services
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -90,6 +92,7 @@ builder.Services.AddScoped<IHotelService, HotelService>();
 builder.Services.AddScoped<IRoomService, RoomService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IOtpService, OtpService>();
+builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
 
 //Identity
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
@@ -150,7 +153,7 @@ try
     using var scope = app.Services.CreateScope();
     var context = scope.ServiceProvider.GetRequiredService<AppDbContext>();
     if (context.Database.GetPendingMigrations().Any())
-        context.Database.Migrate();
+        await context.Database.MigrateAsync();
 
     //SeedAdmin
     await DataSeeder.SeedAdminAsync(scope.ServiceProvider);

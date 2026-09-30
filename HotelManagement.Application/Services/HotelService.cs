@@ -6,35 +6,51 @@ using HotelManagement.Application.Models.Common;
 using HotelManagement.Application.Models.Hotel;
 using HotelManagement.Domain.Entities;
 using MapsterMapper;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
-using System.Runtime.InteropServices;
 
 namespace HotelManagement.Application.Services
 {
-    public class HotelService(IHotelRepository hotelRepo, IMapper mapper) : IHotelService
+    public class HotelService(IHotelRepository hotelRepo, IMapper mapper, ICloudinaryService cloudinaryService, IHotelImageRepo hotelImageRepo) : IHotelService
     {
         public async Task<int> CreateNewHotelAsync(HotelForCreatingDto model)
         {
-            if (model is null) throw new BadRequestException("Creation Model cannot be empty");
+            if (model is null)
+                throw new BadRequestException("Creation Model cannot be empty");
 
-            if (model.Rating > 5 || model.Rating < 0) throw new NotAllowedException("Hotel rating cannot be more than 5 or less than 0");
+            if (model.Rating is > 5 or < 0)
+                throw new NotAllowedException("Hotel rating cannot be more than 5 or less than 0");
 
             var newHotel = mapper.Map<Hotel>(model);
+
+            if (model.HotelImages is { Count: > 0 })
+            {
+                var uploadResults = await cloudinaryService.UploadHotelImagesAsync(model.HotelImages);
+
+                foreach (var upload in uploadResults)
+                {
+                    var image = mapper.Map<HotelImage>(upload);
+
+                    newHotel.HotelImages.Add(image);
+                }
+            }
+
             await hotelRepo.AddAsync(newHotel);
             return await hotelRepo.SaveAsync();
         }
 
         public async Task<HotelForGettingDto> GetHotelAsync(int hotelId)
         {
-            if (hotelId <= 0) throw new BadRequestException("HotelId cannot be less or equal to 0");
+            if (hotelId <= 0)
+                throw new BadRequestException("HotelId cannot be less or equal to 0");
 
             var hotel = await hotelRepo.GetAsync(
-                filter: h => h.Id == hotelId);
+                filter: h => h.Id == hotelId,
+                include: h => h.Include(h => h.HotelImages));
 
-            if (hotel is null) throw new NotFoundException($"Hotel with the Id {hotelId} wasnt found");
+            if (hotel is null)
+                throw new NotFoundException($"Hotel with the Id {hotelId} wasn't found");
+
             return mapper.Map<HotelForGettingDto>(hotel);
         }
 
@@ -45,7 +61,8 @@ namespace HotelManagement.Application.Services
             var hotel = await hotelRepo.GetAsync(
                 filter: h => h.Id == hotelId,
                 include: h => h
-                    .Include(h => h.Managers));
+                    .Include(h => h.Managers)
+                    .Include(h => h.HotelImages));
 
             if (hotel is null) throw new NotFoundException($"Hotel with the Id {hotelId} not found");
 
@@ -81,18 +98,19 @@ namespace HotelManagement.Application.Services
                 orderBy: BuildOrderBy(parameters.SortBy),
                 ascending: parameters.Ascending,
                 pageNumber: parameters.PageNumber,
-                pageSize: parameters.PageSize);
+                pageSize: parameters.PageSize,
+                includes: h => h.HotelImages);
 
             return MapToPagedResponse(hotels, parameters);
         }
 
-        public async Task<PagedResponseDto<HotelListForGettingDto>> GetAllHotelsBySearchParamsAsync(string? countryName, string? city, int? rating, PagedRequestDto parameters)
+        public async Task<PagedResponseDto<HotelListForGettingDto>> GetAllHotelsBySearchParamsAsync(HotelForGettingBySearchDto searchParams, PagedRequestDto parameters)
         {
             var hotels = await hotelRepo.GetAllAsync(
                 filter: h => 
-                (countryName == null || h.Country == countryName) &&
-                (city == null || h.City == city) &&
-                (!rating.HasValue || h.Rating == rating),
+                (searchParams.CountryName == null || h.Country.ToLower() == searchParams.CountryName.ToLower()) &&
+                (searchParams.City == null || h.City.ToLower() == searchParams.City.ToLower()) &&
+                (!searchParams.Rating.HasValue || h.Rating == searchParams.Rating),
                 orderBy: BuildOrderBy(parameters.SortBy),
                 ascending: parameters.Ascending,
                 pageNumber: parameters.PageNumber,
@@ -131,9 +149,7 @@ namespace HotelManagement.Application.Services
             };
         }
 
-        private PagedResponseDto<HotelListForGettingDto> MapToPagedResponse(
-            (IEnumerable<Hotel> Items, int TotalCount) hotels,
-            PagedRequestDto parameters)
+        private PagedResponseDto<HotelListForGettingDto> MapToPagedResponse((IEnumerable<Hotel> Items, int TotalCount) hotels, PagedRequestDto parameters)
         {
             return new PagedResponseDto<HotelListForGettingDto>
             {

@@ -14,6 +14,9 @@ services:
       - EmailSettings__Sender=${EMAIL_SENDER}
       - EmailSettings__Username=${EMAIL_USERNAME}
       - EmailSettings__Password=${EMAIL_PASSWORD}
+      - CloudinarySettings__CloudName=${CLOUD_NAME}
+      - CloudinarySettings__ApiKey=${CLOUD_API_KEY}
+      - CloudinarySettings__ApiSecret=${CLOUD_API_SECRET}
     healthcheck:
       test: ["CMD-SHELL", "curl -f http://localhost:8080/health || exit 1"]
       interval: 15s

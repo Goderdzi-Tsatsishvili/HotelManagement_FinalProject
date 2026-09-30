@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.AspNetCore.Http;
+
 namespace HotelManagement.Application.Models.Hotel
 {
     public class HotelForCreatingDto
@@ -8,5 +10,6 @@ namespace HotelManagement.Application.Models.Hotel
         public string Country { get; set; }
         public string City { get; set; }
         public string Address { get; set; }
+        public List<IFormFile> HotelImages { get; set; }
     }
 }

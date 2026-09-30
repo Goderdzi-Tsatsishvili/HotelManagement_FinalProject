@@ -17,9 +17,10 @@ namespace HotelManagement.Domain.Entities
 
         [ForeignKey(nameof(RoomHotel))]
         public int HotelId { get; set; }
-
+        
         //Navigation Properties
         public Hotel RoomHotel { get; set; }
+        public ICollection<RoomImage>? RoomImages { get; set; } = new List<RoomImage>();
         public ICollection<ReservationRoom> ReservationRooms { get; set; }
     }
 }
