@@ -44,7 +44,7 @@ jobs:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
-          port: 10149
+          port: 26639
           script: |
             cd ~/app
 
@@ -64,4 +64,4 @@ jobs:
             EOF
 
             docker compose pull
-            docker compose up -d --remove-orphans
+            docker compose up -d --force-recreate --remove-orphans
