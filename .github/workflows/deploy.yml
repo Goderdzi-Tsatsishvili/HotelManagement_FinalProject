@@ -58,6 +58,9 @@ jobs:
             EMAIL_SENDER=${{ secrets.EMAIL_SENDER }}
             EMAIL_USERNAME=${{ secrets.EMAIL_USERNAME }}
             EMAIL_PASSWORD=${{ secrets.EMAIL_PASSWORD }}
+            CLOUD_NAME=${{ secrets.CLOUDINARY_NAME }}
+            CLOUD_API_KEY=${{ secrets.CLOUDINARY_KEY }}
+            CLOUD_API_SECRET=${{ secrets.CLOUDINARY_SECRET }}
             EOF
 
             docker compose pull
