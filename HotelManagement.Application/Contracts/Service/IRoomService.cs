@@ -11,7 +11,7 @@ namespace HotelManagement.Application.Contracts.Service
         Task<PagedResponseDto<RoomListForGettingDto>> GetAllRoomsOfHotelAsync(int hotelId, PagedRequestDto parameters);
         Task<PagedResponseDto<RoomListForGettingDto>> GetAllRoomsAsync(PagedRequestDto parameters);
         Task<PagedResponseDto<RoomListForGettingDto>> GetRoomsByPriceAndAvailabilityAsync(int hotelId, PagedRequestDto parameters, RoomForGettingBySearchDto searchParams);
-        Task<int> UpdateRoomAsync(int hoteId, int roomId, RoomForUpdatingDto model);
+        Task<int> UpdateRoomAsync(int hoteId, int roomId, RoomForUpdatingDto model, int? imageId);
         Task<int> DeleteRoomAsync(int hotelId, int roomId);
     }
 }

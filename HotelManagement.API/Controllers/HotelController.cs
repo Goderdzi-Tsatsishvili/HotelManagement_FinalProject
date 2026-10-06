@@ -88,9 +88,9 @@ namespace HotelManagement.API.Controllers
         }
 
         [HttpPatch("update-hotel/{hotelId}")]
-        public async Task<IActionResult> UpdateHotel([FromRoute] int hotelId, [FromBody] HotelForUpdatingDto model)
+        public async Task<IActionResult> UpdateHotel([FromRoute] int hotelId, [FromForm] HotelForUpdatingDto model, [FromQuery] int? imageId)
         {
-            var res = await hotelService.UpdateHotelAsync(hotelId, model);
+            var res = await hotelService.UpdateHotelAsync(hotelId, model, imageId);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,

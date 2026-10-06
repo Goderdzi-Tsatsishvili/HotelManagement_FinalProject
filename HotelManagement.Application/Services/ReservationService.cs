@@ -3,10 +3,8 @@ using HotelManagement.Application.Contracts.Service;
 using HotelManagement.Application.Exceptions;
 using HotelManagement.Application.Models.Common;
 using HotelManagement.Application.Models.Reservation;
-using HotelManagement.Application.Models.Room;
 using HotelManagement.Domain.Entities;
 using MapsterMapper;
-using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
 namespace HotelManagement.Application.Services

@@ -98,17 +98,37 @@ namespace HotelManagement.Application.Services
             return MapToPagedResponse(rooms, parameters);
         }
 
-        public async Task<int> UpdateRoomAsync(int hotelId, int roomId, RoomForUpdatingDto model)
+        public async Task<int> UpdateRoomAsync(int hotelId, int roomId, RoomForUpdatingDto model, int? imageId)
         {
             if (model is null) throw new BadRequestException("Request model cannot be null");
             if (roomId <= 0) throw new BadRequestException("Room Id cannot be less than or equal to 0");
             if (hotelId <= 0) throw new BadRequestException("Hotel Id cannot be less than or equal to 0");
-            if (model.Price <= 0) throw new NotAllowedException("The room price cannot be less than or equal to 0");
+            if (model.Price != null && model.Price <= 0) throw new NotAllowedException("The room price cannot be less than or equal to 0");
 
             var room = await roomRepo.GetAsync(
                 filter: r => r.Id == roomId && r.HotelId == hotelId);
 
             if (room is null) throw new NotFoundException($"Room with the Id {roomId} not found");
+
+            if(imageId.HasValue)
+            {
+                var image = await roomImageRepo.GetAsync(filter: ri => ri.Id == imageId.Value && ri.RoomId == roomId);
+                if (image is null) throw new NotFoundException($"Room Image with the Id {imageId} not found");
+                await cloudinaryService.DeleteRoomImageAsync(image.Id);
+                roomImageRepo.Remove(image);
+            }
+
+            if (model.RoomImages != null)
+            {
+                var uploadResults = await cloudinaryService.UploadRoomImagesAsync(model.RoomImages);
+
+                foreach (var upload in uploadResults)
+                {
+                    var image = mapper.Map<RoomImage>(upload);
+
+                    room.RoomImages.Add(image);
+                }
+            }
 
             mapper.Map(model, room);
             roomRepo.Update(room);

@@ -43,7 +43,7 @@ namespace HotelManagement.API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
-        [HttpPost("{hotelId}/managers")]
+        [HttpPost("{hotelId}/add-manager")]
         public async Task<IActionResult> RegisterManager([FromRoute] int hotelId, [FromBody] RegistrationRequestDto request)
         {
             var res = await authService.RegisterManagerAsync(hotelId, request);
@@ -76,7 +76,7 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [HttpPost("Logout")]
+        [HttpPost("logout")]
         public async Task<IActionResult> LogoutUser()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -107,9 +107,9 @@ namespace HotelManagement.API.Controllers
         }
 
         [HttpPost("refresh-token")]
-        public async Task<IActionResult> RefreshToken([FromBody] RefreshTokenRequestDto model)
+        public async Task<IActionResult> RefreshToken([FromBody] string refreshToken)
         {
-            var res = await authService.RefreshTokenAsync(model.RefreshToken);
+            var res = await authService.RefreshTokenAsync(refreshToken);
 
             SetRefreshTokenCookie(res.RefreshToken);
 
@@ -124,10 +124,11 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpPost("revoke-token")]
-        public async Task<IActionResult> RevokeToken([FromBody] RefreshTokenRequestDto model)
+        public async Task<IActionResult> RevokeToken([FromBody] string refreshToken)
         {
-            await authService.RevokeRefreshTokenAsync(model.RefreshToken);
+            await authService.RevokeRefreshTokenAsync(refreshToken);
 
             var resp = new CommonResponse()
             {
@@ -153,7 +154,7 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [HttpGet("Me")]
+        [HttpGet("me")]
         public async Task<IActionResult> GetUser()
         {
             var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -171,7 +172,7 @@ namespace HotelManagement.API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
-        [HttpGet("Get-Manager/{managerId}")]
+        [HttpGet("get-manager/{managerId}")]
         public async Task<IActionResult> GetManagerById([FromRoute] string managerId)
         {
             var res = await authService.GetManagerByIdAsync(managerId);

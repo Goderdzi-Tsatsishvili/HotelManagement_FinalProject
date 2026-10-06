@@ -18,7 +18,9 @@ namespace HotelManagement.Application.Mapping
             config.NewConfig<HotelForCreatingDto, Hotel>()
                 .Ignore(dest => dest.HotelImages);
             config.NewConfig<Hotel, HotelForGettingDto>();
-            config.NewConfig<HotelForUpdatingDto, Hotel>();
+            config.NewConfig<HotelForUpdatingDto, Hotel>()
+                .IgnoreNullValues(true)
+                .Ignore(dest => dest.HotelImages);
             config.NewConfig<Hotel, HotelListForGettingDto>();
             config.NewConfig<Hotel, HotelWithManagerForGettingDto>();
             config.NewConfig<Hotel, HotelForGettingBySearchDto>()
@@ -33,7 +35,9 @@ namespace HotelManagement.Application.Mapping
                 .Ignore(dest => dest.RoomImages);
             config.NewConfig<Room, RoomForGettingDto>();
             config.NewConfig<Room, RoomListForGettingDto>();
-            config.NewConfig<RoomForUpdatingDto, Room>();
+            config.NewConfig<RoomForUpdatingDto, Room>()
+                .IgnoreNullValues(true)
+                .Ignore(dest => dest.RoomImages);
 
             config.NewConfig<ReservationForCreatingDto, Reservation>();
             config.NewConfig<Reservation, ReservationForGettingDto>();

@@ -90,11 +90,11 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [Authorize(Roles = "Manager")]
+        [Authorize(Roles = "Manager, Admin")]
         [HttpPatch("{hotelId}/rooms/{roomId}/update")]
-        public async Task<IActionResult> UpdateRoom([FromRoute] int hotelId, [FromRoute] int roomId, [FromBody] RoomForUpdatingDto model)
+        public async Task<IActionResult> UpdateRoom([FromRoute] int hotelId, [FromRoute] int roomId, [FromForm] RoomForUpdatingDto model, int? imageId)
         {
-            var res = await roomService.UpdateRoomAsync(hotelId, roomId, model);
+            var res = await roomService.UpdateRoomAsync(hotelId, roomId, model, imageId);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,
@@ -106,7 +106,7 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [Authorize(Roles = "Manager")]
+        [Authorize(Roles = "Manager, Admin")]
         [HttpDelete("{hotelId}/rooms/{roomId}/remove")]
         public async Task<IActionResult> DeleteRoom([FromRoute] int hotelId, [FromRoute] int roomId)
         {

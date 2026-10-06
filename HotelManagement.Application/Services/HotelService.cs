@@ -119,22 +119,39 @@ namespace HotelManagement.Application.Services
             return MapToPagedResponse(hotels, parameters);
         }
 
-        public async Task<int> UpdateHotelAsync(int hotelId, HotelForUpdatingDto model)
+        public async Task<int> UpdateHotelAsync(int hotelId, HotelForUpdatingDto model, int? imageId)
         {
             if (hotelId <= 0) throw new BadRequestException("HotelId cannot be less or equal to 0");
             if (model is null) throw new BadRequestException("Request model cannot be null");
-            if (model.Name is null) throw new BadRequestException("Model name cannot be null");
-            if (model.Address is null) throw new BadRequestException("Model address cannot be null");
-            if (model.Rating < 0) throw new BadRequestException("Model rating annot be less than 0");
+            if (model.Rating.HasValue && model.Rating < 0) throw new BadRequestException("Model rating annot be less than 0");
 
             var hotel = await hotelRepo.GetAsync(filter: h => h.Id == hotelId);
 
             if (hotel is null) throw new NotFoundException($"Hotel with the Id {hotelId} wasnt found'");
 
+            if(imageId.HasValue)
+            {
+                var image = await hotelImageRepo.GetAsync(filter: i => i.Id == imageId && i.HotelId == hotelId);
+                if (image is null) throw new NotFoundException($"Image with the Id {imageId} wasnt found for the hotel with the Id {hotelId}'");
+                await cloudinaryService.DeleteHotelImageAsync(image.Id);
+                hotelImageRepo.Remove(image);
+            }
+
+            if(model.HotelImages != null)
+            {
+                var uploadResults = await cloudinaryService.UploadHotelImagesAsync(model.HotelImages);
+
+                foreach (var upload in uploadResults)
+                {
+                    var image = mapper.Map<HotelImage>(upload);
+
+                    hotel.HotelImages.Add(image);
+                }
+            }
+
             mapper.Map(model, hotel);
             hotelRepo.Update(hotel);
             return await hotelRepo.SaveAsync();
-
         }
 
         //Private Helpers
