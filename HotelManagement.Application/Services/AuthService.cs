@@ -28,7 +28,7 @@ namespace HotelManagement.Application.Services
         private const string _adminRole = "Admin";
         private const string _managerRole = "Manager";
         private const string _guestRole = "Guest";
-        private const string _confirmEmailTitle = "Confirm Email";
+        private const string _confirmEmailTitle = "Account Verification";
 
         public async Task<string> RegisterGuestAsync(RegistrationRequestDto request)
         {
