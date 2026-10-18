@@ -87,6 +87,7 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
+        [Authorize(Roles ="Manager, Admin")]
         [HttpPatch("update-hotel/{hotelId}")]
         public async Task<IActionResult> UpdateHotel([FromRoute] int hotelId, [FromForm] HotelForUpdatingDto model, [FromQuery] int? imageId)
         {
@@ -102,6 +103,7 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
+        [Authorize(Roles = "Admin")]
         [HttpDelete("delete-hotel/{hotelId}")]
         public async Task<IActionResult> DeleteHotel([FromRoute] int hotelId)
         {
