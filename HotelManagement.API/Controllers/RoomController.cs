@@ -92,7 +92,7 @@ namespace HotelManagement.API.Controllers
 
         [Authorize(Roles = "Manager, Admin")]
         [HttpPatch("{hotelId}/rooms/{roomId}/update")]
-        public async Task<IActionResult> UpdateRoom([FromRoute] int hotelId, [FromRoute] int roomId, [FromForm] RoomForUpdatingDto model, [FromRoute] int? imageId)
+        public async Task<IActionResult> UpdateRoom([FromRoute] int hotelId, [FromRoute] int roomId, [FromForm] RoomForUpdatingDto model, [FromQuery] int? imageId)
         {
             var res = await roomService.UpdateRoomAsync(hotelId, roomId, model, imageId);
             var resp = new CommonResponse()
