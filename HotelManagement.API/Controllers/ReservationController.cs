@@ -87,7 +87,9 @@ namespace HotelManagement.API.Controllers
         [HttpGet("reservations/get-all-of-guest")]
         public async Task<IActionResult> GetAllReservationsOfGuest([FromQuery] PagedRequestDto parameters)
         {
-            var reservations = await reservationService.GetAllReservationsAsync(parameters);
+            var guestId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var reservations = await reservationService.GetAllReservationsOfGuestAsync(guestId, parameters);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,

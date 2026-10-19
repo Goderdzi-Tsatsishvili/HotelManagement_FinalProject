@@ -60,9 +60,10 @@ namespace HotelManagement.Application.Services
             return mapper.Map<ReservationForGettingDto>(reservation);
         }
 
-        public async Task<PagedResponseDto<ReservationListForGettingDto>> GetAllReservationsAsync(PagedRequestDto parameters)
+        public async Task<PagedResponseDto<ReservationListForGettingDto>> GetAllReservationsOfGuestAsync(string guestId, PagedRequestDto parameters)
         {
             var reservations = await reservationRepo.GetAllAsync(
+                filter: rs => rs.GuestId == guestId,
                 orderBy: BuildOrderBy(parameters.SortBy),
                 ascending: parameters.Ascending,
                 pageSize: parameters.PageSize,

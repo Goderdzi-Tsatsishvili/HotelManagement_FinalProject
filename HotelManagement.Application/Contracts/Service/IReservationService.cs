@@ -8,7 +8,7 @@ namespace HotelManagement.Application.Contracts.Service
     {
         Task<int> CreateReservationAsync(int hotelId, ReservationForCreatingDto model, string guestId);
         Task<ReservationForGettingDto> GetReservationAsync(int reservationId);
-        Task<PagedResponseDto<ReservationListForGettingDto>> GetAllReservationsAsync(PagedRequestDto parameters);
+        Task<PagedResponseDto<ReservationListForGettingDto>> GetAllReservationsOfGuestAsync(string guestId, PagedRequestDto parameters);
         Task<PagedResponseDto<ReservationListForGettingDto>> GetReservationsOfHotelAsync(int hotelId, PagedRequestDto parameters);
         Task<PagedResponseDto<ReservationListForGettingDto>> GetReservationsBySearchParamsAsync(
             PagedRequestDto parameters,
