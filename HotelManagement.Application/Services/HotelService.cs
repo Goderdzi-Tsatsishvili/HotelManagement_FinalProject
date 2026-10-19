@@ -114,7 +114,8 @@ namespace HotelManagement.Application.Services
                 orderBy: BuildOrderBy(parameters.SortBy),
                 ascending: parameters.Ascending,
                 pageNumber: parameters.PageNumber,
-                pageSize: parameters.PageSize);
+                pageSize: parameters.PageSize,
+                includes: h => h.HotelImages);
 
             return MapToPagedResponse(hotels, parameters);
         }
