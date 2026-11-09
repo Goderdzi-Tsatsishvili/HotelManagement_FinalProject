@@ -13,7 +13,7 @@ namespace HotelManagement.API.Controllers
     public class ReservationController(IReservationService reservationService) : ControllerBase
     {
         [Authorize(Roles = "Guest")]
-        [HttpPost("{hotelId}/reservations")]
+        [HttpPost("{hotelId}/reservations/create-reservation")]
         public async Task<IActionResult> CreateReservation([FromRoute] int hotelId, [FromBody] ReservationForCreatingDto model)
         {
             var guestId = User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -45,7 +45,7 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [HttpGet("{hotelId}/reservations/get")]
+        [HttpGet("{hotelId}/reservations/get-all-of-hotel")]
         public async Task<IActionResult> GetReservationsOfHotel([FromRoute] int hotelId, [FromQuery] PagedRequestDto parameters)
         {
             var reservations = await reservationService.GetReservationsOfHotelAsync(hotelId, parameters);
@@ -71,7 +71,7 @@ namespace HotelManagement.API.Controllers
         {
             var guestId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var reservations = await reservationService.GetReservationsBySearchParamsAsync(parameters, roomId, guestId, hotelId, active, date);
+            var reservations = await reservationService.GetReservationsBySearchParamsAsync(parameters, hotelId, guestId, roomId, active, date);
 
             var resp = new CommonResponse()
             {
@@ -116,7 +116,7 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
-        [HttpDelete("reservations/{reservationId}/remove")]
+        [HttpDelete("reservations/{reservationId}/delete")]
         public async Task<IActionResult> DeleteReservation([FromRoute] int reservationId)
         {
             var res = await reservationService.DeleteReservationAsync(reservationId);

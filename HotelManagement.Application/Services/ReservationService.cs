@@ -159,7 +159,7 @@ namespace HotelManagement.Application.Services
         {
             return sortBy?.ToLower() switch
             {
-                "checjin" => rs => rs.CheckInDate,
+                "checkin" => rs => rs.CheckInDate,
                 "checkout" => rs => rs.CheckOutDate,
                 _ => r => r.Id
             };

@@ -188,7 +188,7 @@ namespace HotelManagement.API.Controllers
         }
 
         [Authorize(Roles = "Admin")]
-        [HttpDelete("guest/{guestId}/delete-guest")]
+        [HttpDelete("guests/{guestId}/delete-guest")]
         public async Task<IActionResult> DeleteGuest([FromRoute] string guestId)
         {
             var res = await authService.DeleteGuestAsync(guestId);

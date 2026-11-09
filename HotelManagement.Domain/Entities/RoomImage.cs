@@ -15,6 +15,7 @@ namespace HotelManagement.Domain.Entities
 
         [ForeignKey(nameof(Room))]
         public int RoomId { get; set; }
+        public bool IsMain { get; set; }
 
         //Navigation
         public Room Room { get; set; } = null!;

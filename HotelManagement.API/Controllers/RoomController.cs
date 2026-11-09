@@ -91,7 +91,7 @@ namespace HotelManagement.API.Controllers
         }
 
         [Authorize(Roles = "Manager, Admin")]
-        [HttpPatch("{hotelId}/rooms/{roomId}/update")]
+        [HttpPatch("{hotelId}/rooms/{roomId}/update-room")]
         public async Task<IActionResult> UpdateRoom([FromRoute] int hotelId, [FromRoute] int roomId, [FromForm] RoomForUpdatingDto model, [FromQuery] int? imageId)
         {
             var res = await roomService.UpdateRoomAsync(hotelId, roomId, model, imageId);
@@ -107,7 +107,7 @@ namespace HotelManagement.API.Controllers
         }
 
         [Authorize(Roles = "Manager, Admin")]
-        [HttpDelete("{hotelId}/rooms/{roomId}/remove")]
+        [HttpDelete("{hotelId}/rooms/{roomId}/delete-room")]
         public async Task<IActionResult> DeleteRoom([FromRoute] int hotelId, [FromRoute] int roomId)
         {
             var res = await roomService.DeleteRoomAsync(hotelId, roomId);
