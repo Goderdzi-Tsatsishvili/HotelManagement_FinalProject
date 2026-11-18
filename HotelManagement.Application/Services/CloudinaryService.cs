@@ -89,6 +89,27 @@ namespace HotelManagement.Application.Services
             return results.Where(r => r is not null).Select(r => r!).ToList();
         }
 
+        public async Task<CloudinaryUploadResult> UploadUserPhotoAsync(IFormFile file)
+        {
+            if (file is null || file.Length == 0) throw new BadRequestException("File cannot be null");
+
+            await using var stream = file.OpenReadStream();
+
+            var uploadParams = new ImageUploadParams
+            {
+                File = new FileDescription(file.FileName, stream),
+                Folder = "HotelManagement/User_Photos",
+                UseFilename = true,
+                UniqueFilename = true
+            };
+
+            var uploadResult = await cloudinary.UploadAsync(uploadParams);
+
+            if (uploadResult.Error is not null) throw new BadRequestException("There was an error while uploading the image");
+
+            return new CloudinaryUploadResult(uploadResult.SecureUrl.ToString(), uploadResult.PublicId);
+        }
+
         public async Task<bool> DeleteHotelImageAsync(int imageId)
         {
             var image = await hotelImageRepo.GetAsync(

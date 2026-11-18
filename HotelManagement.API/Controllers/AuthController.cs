@@ -83,7 +83,7 @@ namespace HotelManagement.API.Controllers
 
             await authService.LogoutAsync(userId);
 
-            if (Request.Cookies.TryGetValue("refreshToken", out string? refreshToken))
+            if (Request.Cookies.TryGetValue("refreshToken", out string refreshToken))
             {
                 await authService.RevokeRefreshTokenAsync(refreshToken);
             }
@@ -107,8 +107,21 @@ namespace HotelManagement.API.Controllers
         }
 
         [HttpPost("refresh-token")]
-        public async Task<IActionResult> RefreshToken([FromBody] string refreshToken)
+        public async Task<IActionResult> RefreshToken()
         {
+            var refreshToken = Request.Cookies["refreshToken"];
+
+            if (string.IsNullOrEmpty(refreshToken))
+            {
+                var errorResp = new CommonResponse()
+                {
+                    Message = "Refresh token is missing",
+                    IsSuccess = false,
+                    HttpStatusCode = Convert.ToInt32(HttpStatusCode.BadRequest)
+                };
+                return StatusCode(errorResp.HttpStatusCode, errorResp);
+            }
+
             var res = await authService.RefreshTokenAsync(refreshToken);
 
             SetRefreshTokenCookie(res.RefreshToken);
@@ -126,8 +139,21 @@ namespace HotelManagement.API.Controllers
 
         [Authorize(Roles = "Admin")]
         [HttpPost("revoke-token")]
-        public async Task<IActionResult> RevokeToken([FromBody] string refreshToken)
+        public async Task<IActionResult> RevokeToken()
         {
+            var refreshToken = Request.Cookies["refreshToken"];
+
+            if (string.IsNullOrEmpty(refreshToken))
+            {
+                var errorResp = new CommonResponse()
+                {
+                    Message = "Refresh token is missing",
+                    IsSuccess = false,
+                    HttpStatusCode = Convert.ToInt32(HttpStatusCode.BadRequest)
+                };
+                return StatusCode(errorResp.HttpStatusCode, errorResp);
+            }
+
             await authService.RevokeRefreshTokenAsync(refreshToken);
 
             var resp = new CommonResponse()
@@ -149,71 +175,6 @@ namespace HotelManagement.API.Controllers
                 Message = "Email Confirmed Successfully",
                 IsSuccess = true,
                 HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK)
-            };
-
-            return StatusCode(resp.HttpStatusCode, resp);
-        }
-
-        [HttpGet("me")]
-        public async Task<IActionResult> GetUser()
-        {
-            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
-
-            var res = await authService.GetGuestByIdAsync(userId);
-            var resp = new CommonResponse()
-            {
-                Message = CommonResponseMessage.SuccessMessage,
-                IsSuccess = true,
-                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
-                Result = res
-            };
-
-            return StatusCode(resp.HttpStatusCode, resp);
-        }
-
-        [Authorize(Roles = "Admin")]
-        [HttpGet("get-manager/{managerId}")]
-        public async Task<IActionResult> GetManagerById([FromRoute] string managerId)
-        {
-            var res = await authService.GetManagerByIdAsync(managerId);
-            var resp = new CommonResponse()
-            {
-                Message = CommonResponseMessage.SuccessMessage,
-                IsSuccess = true,
-                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
-                Result = res
-            };
-
-            return StatusCode(resp.HttpStatusCode, resp);
-        }
-
-        [Authorize(Roles = "Admin")]
-        [HttpDelete("guests/{guestId}/delete-guest")]
-        public async Task<IActionResult> DeleteGuest([FromRoute] string guestId)
-        {
-            var res = await authService.DeleteGuestAsync(guestId);
-            var resp = new CommonResponse()
-            {
-                Message = CommonResponseMessage.SuccessMessage,
-                IsSuccess = true,
-                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
-                Result = res
-            };
-
-            return StatusCode(resp.HttpStatusCode, resp);
-        }
-
-        [Authorize(Roles = "Admin")]
-        [HttpDelete("managers/{managerId}/delete-manager")]
-        public async Task<IActionResult> DeleteManager([FromRoute] string managerId)
-        {
-            var res = await authService.DeleteManagerAsync(managerId);
-            var resp = new CommonResponse()
-            {
-                Message = CommonResponseMessage.SuccessMessage,
-                IsSuccess = true,
-                HttpStatusCode = Convert.ToInt32(HttpStatusCode.OK),
-                Result = res
             };
 
             return StatusCode(resp.HttpStatusCode, resp);

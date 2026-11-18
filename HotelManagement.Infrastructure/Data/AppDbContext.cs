@@ -45,5 +45,7 @@ namespace HotelManagement.Infrastructure.Data
         public DbSet<RefreshToken> RefreshTokens { get; set; }
         public DbSet<HotelImage> HotelImages { get; set; }
         public DbSet<RoomImage> RoomImages { get; set; }
+        public DbSet<UserPhoto> UserPhotos { get; set; }
+        public DbSet<Review> Reviews { get; set; }
     }
 }

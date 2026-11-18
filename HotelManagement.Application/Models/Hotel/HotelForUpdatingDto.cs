@@ -8,7 +8,7 @@ namespace HotelManagement.Application.Models.Hotel
     {
         public string? Name { get; set; }
         public string? Address { get; set; }
-        public int? Rating { get; set; }
+        public decimal? Rating { get; set; }
         public ICollection<IFormFile>? HotelImages { get; set; }
     }
 }

@@ -1,6 +1,7 @@
 ﻿
 using HotelManagement.Application.Contracts.Persistence;
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 using System.Linq.Expressions;
 
 namespace HotelManagement.Infrastructure.Persistence
@@ -68,6 +69,27 @@ namespace HotelManagement.Infrastructure.Persistence
             if (include != null) query = include(query);
 
             return await query.FirstOrDefaultAsync(filter, cancellationToken);
+        }
+
+
+        public async Task ExecuteInTransactionAsync(Func<Task> action, IsolationLevel isolationLevel = IsolationLevel.Serializable)
+        {
+            var strategy = _context.Database.CreateExecutionStrategy();
+
+            await strategy.ExecuteAsync(async () =>
+            {
+                using var transaction = await _context.Database.BeginTransactionAsync(isolationLevel);
+                try
+                {
+                    await action();
+                    await transaction.CommitAsync();
+                }
+                catch (Exception)
+                {
+                    await transaction.RollbackAsync();
+                    throw;
+                }
+            });
         }
 
         public async Task AddAsync(T entity) => await _dbSet.AddAsync(entity);

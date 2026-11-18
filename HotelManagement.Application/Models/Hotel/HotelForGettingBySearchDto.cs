@@ -5,6 +5,6 @@ namespace HotelManagement.Application.Models.Hotel
     {
         public string? CountryName { get; set; }
         public string? City { get; set; }
-        public int? Rating { get; set; }
+        public decimal? Rating { get; set; }
     }
 }

@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Infrastructure;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using System.Security.Claims;
 
 namespace HotelManagement.API.Controllers
 {
@@ -78,7 +79,10 @@ namespace HotelManagement.API.Controllers
         [HttpPost("{hotelId}/rooms/create-new-room")]
         public async Task<IActionResult> CreateRoom([FromRoute] int hotelId, [FromForm] RoomForCreatingDto model)
         {
-            var res = await roomService.CreateNewRoomAsync(hotelId, model);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var isAdmin = User.IsInRole("Admin");
+
+            var res = await roomService.CreateNewRoomAsync(hotelId, model, userId, isAdmin);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,
@@ -94,7 +98,10 @@ namespace HotelManagement.API.Controllers
         [HttpPatch("{hotelId}/rooms/{roomId}/update-room")]
         public async Task<IActionResult> UpdateRoom([FromRoute] int hotelId, [FromRoute] int roomId, [FromForm] RoomForUpdatingDto model, [FromQuery] int? imageId)
         {
-            var res = await roomService.UpdateRoomAsync(hotelId, roomId, model, imageId);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var isAdmin = User.IsInRole("Admin");
+
+            var res = await roomService.UpdateRoomAsync(hotelId, roomId, model, imageId, userId, isAdmin);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,
@@ -110,7 +117,10 @@ namespace HotelManagement.API.Controllers
         [HttpDelete("{hotelId}/rooms/{roomId}/delete-room")]
         public async Task<IActionResult> DeleteRoom([FromRoute] int hotelId, [FromRoute] int roomId)
         {
-            var res = await roomService.DeleteRoomAsync(hotelId, roomId);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+            var isAdmin = User.IsInRole("Admin");
+
+            var res = await roomService.DeleteRoomAsync(hotelId, roomId, userId, isAdmin);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,

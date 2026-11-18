@@ -18,7 +18,7 @@ namespace HotelManagement.Application.Services
             if (model is null)
                 throw new BadRequestException("Creation Model cannot be empty");
 
-            if (model.Rating is > 5 or < 0)
+            if (model.Rating < 0 || model.Rating > 5)
                 throw new NotAllowedException("Hotel rating cannot be more than 5 or less than 0");
 
             var newHotel = mapper.Map<Hotel>(model);
@@ -53,7 +53,17 @@ namespace HotelManagement.Application.Services
 
             return mapper.Map<HotelForGettingDto>(hotel);
         }
+        public async Task<PagedResponseDto<HotelListForGettingDto>> GetAllHotelsAsync(PagedRequestDto parameters)
+        {
+            var hotels = await hotelRepo.GetAllAsync(
+                orderBy: BuildOrderBy(parameters.SortBy),
+                ascending: parameters.Ascending,
+                pageNumber: parameters.PageNumber,
+                pageSize: parameters.PageSize,
+                includes: h => h.HotelImages);
 
+            return MapToPagedResponse(hotels, parameters);
+        }
         public async Task<HotelWithManagerForGettingDto> GetHotelWithManagerAsync(int? hotelId)
         {
             if (hotelId <= 0) throw new BadRequestException("HotelId cannot be less than or equal to 0");
@@ -92,17 +102,6 @@ namespace HotelManagement.Application.Services
             return await hotelRepo.SaveAsync();
         }
 
-        public async Task<PagedResponseDto<HotelListForGettingDto>> GetAllHotelsAsync(PagedRequestDto parameters)
-        {
-            var hotels = await hotelRepo.GetAllAsync(
-                orderBy: BuildOrderBy(parameters.SortBy),
-                ascending: parameters.Ascending,
-                pageNumber: parameters.PageNumber,
-                pageSize: parameters.PageSize,
-                includes: h => h.HotelImages);
-
-            return MapToPagedResponse(hotels, parameters);
-        }
 
         public async Task<PagedResponseDto<HotelListForGettingDto>> GetAllHotelsBySearchParamsAsync(HotelForGettingBySearchDto searchParams, PagedRequestDto parameters)
         {
@@ -120,15 +119,20 @@ namespace HotelManagement.Application.Services
             return MapToPagedResponse(hotels, parameters);
         }
 
-        public async Task<int> UpdateHotelAsync(int hotelId, HotelForUpdatingDto model, int? imageId)
+        public async Task<int> UpdateHotelAsync(int hotelId, HotelForUpdatingDto model, int? imageId, string userId, bool isAdmin)
         {
             if (hotelId <= 0) throw new BadRequestException("HotelId cannot be less or equal to 0");
             if (model is null) throw new BadRequestException("Request model cannot be null");
             if (model.Rating.HasValue && model.Rating < 0) throw new BadRequestException("Model rating annot be less than 0");
 
-            var hotel = await hotelRepo.GetAsync(filter: h => h.Id == hotelId);
+            var hotel = await hotelRepo.GetAsync(filter: h => h.Id == hotelId,
+                                                 include: h => h.Include(h => h.Managers));
 
             if (hotel is null) throw new NotFoundException($"Hotel with the Id {hotelId} wasnt found'");
+
+            
+
+            if (!isAdmin && !hotel.Managers.Any(m => m.Id == userId)) throw new NotAllowedException("You are not allowed to modify this hotel");
 
             if(imageId.HasValue)
             {
@@ -163,6 +167,7 @@ namespace HotelManagement.Application.Services
                 "country" => h => h.Country,
                 "city" => h => h.City,
                 "rating" => h => h.Rating,
+                "name" => h => h.Name,
                 _ => h => h.Id
             };
         }

@@ -1,5 +1,6 @@
 ﻿
 using Microsoft.EntityFrameworkCore;
+using System.Data;
 using System.Linq.Expressions;
 
 namespace HotelManagement.Application.Contracts.Persistence
@@ -23,6 +24,8 @@ namespace HotelManagement.Application.Contracts.Persistence
             bool ascending = true,
             CancellationToken cancellationToken = default,
             Func<IQueryable<T>, IQueryable<T>>? include = null);
+
+        Task ExecuteInTransactionAsync(Func<Task> action, IsolationLevel isolationLevel = IsolationLevel.Serializable);
 
         Task AddAsync(T entity);
         Task<int> SaveAsync(CancellationToken cancellationToken = default);

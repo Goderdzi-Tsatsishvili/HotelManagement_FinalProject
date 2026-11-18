@@ -85,6 +85,7 @@ builder.Services.AddScoped<IReservationRoomRepository, ReservationRoomRepository
 builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IHotelImageRepo, HotelImageRepo>();
 builder.Services.AddScoped<IRoomImageRepo, RoomImageRepo>();
+builder.Services.AddScoped<IReviewRepo, ReviewRepo>();
 
 //Services
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();
@@ -96,6 +97,7 @@ builder.Services.AddScoped<IRoomService, RoomService>();
 builder.Services.AddScoped<IReservationService, ReservationService>();
 builder.Services.AddScoped<IOtpService, OtpService>();
 builder.Services.AddScoped<ICloudinaryService, CloudinaryService>();
+builder.Services.AddScoped<IReviewService, ReviewService>();
 
 //Identity
 builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
@@ -110,6 +112,13 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 })
 .AddEntityFrameworkStores<AppDbContext>()
 .AddDefaultTokenProviders();
+
+builder.Services.Configure<IdentityOptions>(options =>
+{
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.AllowedForNewUsers = true;
+});
 
 //Background Services
 builder.Services.AddHostedService<RefreshTokenCleanupJob>();

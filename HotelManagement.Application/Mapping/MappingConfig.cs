@@ -5,6 +5,7 @@ using HotelManagement.Application.Models.Guest;
 using HotelManagement.Application.Models.Hotel;
 using HotelManagement.Application.Models.Manager;
 using HotelManagement.Application.Models.Reservation;
+using HotelManagement.Application.Models.Review;
 using HotelManagement.Application.Models.Room;
 using HotelManagement.Domain.Entities;
 using Mapster;
@@ -43,6 +44,11 @@ namespace HotelManagement.Application.Mapping
             config.NewConfig<Reservation, ReservationForGettingDto>();
             config.NewConfig<Reservation, ReservationListForGettingDto>();
             config.NewConfig<ReservationForUpdatingDto, Reservation>();
+
+            config.NewConfig<ReviewForCreatingDto, Review>();
+            config.NewConfig<Review, ReviewForGettingDto>();
+            config.NewConfig<Review, ReviewListForGettingDto>();
+            config.NewConfig<ReviewForUpdatingDto, Review>();
 
             config.NewConfig<RegistrationRequestDto, AppUser>()
                 .Map(dest => dest.UserName, src => src.Email)

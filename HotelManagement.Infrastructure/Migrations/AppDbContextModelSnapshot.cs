@@ -134,8 +134,8 @@ namespace HotelManagement.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int>("Rating")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Rating")
+                        .HasColumnType("decimal(18,2)");
 
                     b.HasKey("Id");
 
@@ -149,7 +149,7 @@ namespace HotelManagement.Infrastructure.Migrations
                             City = "Tbilisi",
                             Country = "Georgia",
                             Name = "Hotel 1",
-                            Rating = 5
+                            Rating = 5m
                         },
                         new
                         {
@@ -158,7 +158,7 @@ namespace HotelManagement.Infrastructure.Migrations
                             City = "Berlin",
                             Country = "Germany",
                             Name = "Hotel 2",
-                            Rating = 3
+                            Rating = 3m
                         },
                         new
                         {
@@ -167,7 +167,7 @@ namespace HotelManagement.Infrastructure.Migrations
                             City = "Washington D.C",
                             Country = "USA",
                             Name = "Hotel 3",
-                            Rating = 4
+                            Rating = 4m
                         });
                 });
 
@@ -181,6 +181,9 @@ namespace HotelManagement.Infrastructure.Migrations
 
                     b.Property<int>("HotelId")
                         .HasColumnType("int");
+
+                    b.Property<bool>("IsMain")
+                        .HasColumnType("bit");
 
                     b.Property<string>("PublicId")
                         .IsRequired()
@@ -271,6 +274,40 @@ namespace HotelManagement.Infrastructure.Migrations
                     b.ToTable("ReservationRooms");
                 });
 
+            modelBuilder.Entity("HotelManagement.Domain.Entities.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("GuestId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<int?>("HotelId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("Rating")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GuestId");
+
+                    b.HasIndex("HotelId");
+
+                    b.ToTable("Reviews");
+                });
+
             modelBuilder.Entity("HotelManagement.Domain.Entities.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -327,6 +364,9 @@ namespace HotelManagement.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("IsMain")
+                        .HasColumnType("bit");
+
                     b.Property<string>("PublicId")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -343,6 +383,36 @@ namespace HotelManagement.Infrastructure.Migrations
                     b.HasIndex("RoomId");
 
                     b.ToTable("RoomImages");
+                });
+
+            modelBuilder.Entity("HotelManagement.Domain.Entities.UserPhoto", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PublicId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("UserPhotos");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRole", b =>
@@ -539,6 +609,23 @@ namespace HotelManagement.Infrastructure.Migrations
                     b.Navigation("Room");
                 });
 
+            modelBuilder.Entity("HotelManagement.Domain.Entities.Review", b =>
+                {
+                    b.HasOne("HotelManagement.Domain.Entities.AppUser", "Guest")
+                        .WithMany()
+                        .HasForeignKey("GuestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("HotelManagement.Domain.Entities.Hotel", "Hotel")
+                        .WithMany("Reviews")
+                        .HasForeignKey("HotelId");
+
+                    b.Navigation("Guest");
+
+                    b.Navigation("Hotel");
+                });
+
             modelBuilder.Entity("HotelManagement.Domain.Entities.Room", b =>
                 {
                     b.HasOne("HotelManagement.Domain.Entities.Hotel", "RoomHotel")
@@ -559,6 +646,17 @@ namespace HotelManagement.Infrastructure.Migrations
                         .IsRequired();
 
                     b.Navigation("Room");
+                });
+
+            modelBuilder.Entity("HotelManagement.Domain.Entities.UserPhoto", b =>
+                {
+                    b.HasOne("HotelManagement.Domain.Entities.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
@@ -624,6 +722,8 @@ namespace HotelManagement.Infrastructure.Migrations
                     b.Navigation("HotelImages");
 
                     b.Navigation("Managers");
+
+                    b.Navigation("Reviews");
 
                     b.Navigation("Rooms");
                 });

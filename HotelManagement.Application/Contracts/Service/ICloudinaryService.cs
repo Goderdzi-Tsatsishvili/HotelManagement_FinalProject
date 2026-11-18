@@ -10,6 +10,7 @@ namespace HotelManagement.Application.Contracts.Service
         Task<List<CloudinaryUploadResult>> UploadHotelImagesAsync(IEnumerable<IFormFile> images);
         Task<CloudinaryUploadResult> UploadRoomImageAsync(IFormFile image);
         Task<List<CloudinaryUploadResult>> UploadRoomImagesAsync(IEnumerable<IFormFile> images);
+        Task<CloudinaryUploadResult> UploadUserPhotoAsync(IFormFile image);
         Task<bool> DeleteHotelImageAsync(int imageId);
         Task<bool> DeleteRoomImageAsync(int imageId);
     }

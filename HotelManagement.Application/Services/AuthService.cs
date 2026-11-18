@@ -21,6 +21,7 @@ namespace HotelManagement.Application.Services
         IHotelService hotelService,
         IReservationService reservationService,
         UserManager<AppUser> userManager,
+        SignInManager<AppUser> signInManager,
         RoleManager<IdentityRole> roleManager,
         IMapper mapper
         ) : IAuthService
@@ -73,10 +74,17 @@ namespace HotelManagement.Application.Services
             if (!user.EmailConfirmed)
                 throw new UnauthorizedException("Unable to sign in with locked account. Check your email and activate account first");
 
-            bool isValid = await userManager.CheckPasswordAsync(user, loginRequestDto.Password);
+            var result = await signInManager.CheckPasswordSignInAsync(user, loginRequestDto.Password, lockoutOnFailure: true);
 
-            if (!isValid)
+            if (result.IsLockedOut)
+            {
+                throw new BadRequestException("Your account has been locked out due to multiple failed login attempts. Please try again later.");
+            }
+
+            if (!result.Succeeded)
+            {
                 throw new BadRequestException("Username or Password is incorrect");
+            }
 
             var roles = await userManager.GetRolesAsync(user);
 
@@ -174,7 +182,7 @@ namespace HotelManagement.Application.Services
         {
             var user = await userManager.FindByEmailAsync(model.Email);
 
-            if (user is null) throw new NotFoundException($"User '{user.FirstName} {user.LastName}' Not Fount");
+            if (user is null) throw new NotFoundException("User Not Fount");
 
             var isValidOtp = await otpService.ValidateOtpAsync(user.Email, model.Otp);
 
@@ -215,7 +223,7 @@ namespace HotelManagement.Application.Services
 
             var manager = await userManager.FindByIdAsync(managerId);
 
-            if (manager is null) throw new NotFoundException($"Manager '{manager.FirstName} {manager.LastName}' Not Found");
+            if (manager is null) throw new NotFoundException($"Manager '{managerId}' Not Found");
 
             var roles = await userManager.GetRolesAsync(manager);
 
@@ -225,7 +233,7 @@ namespace HotelManagement.Application.Services
 
             if (hotel is null) throw new NotFoundException($"Hotel with the Id {manager.HotelId} not found");
 
-            if (!hotel.Managers.Any(m => m.Id != manager.Id) || hotel.Managers.Count == 1) throw new NotAllowedException("The hotel must have another manager before this manager can be deleted");
+            if (hotel.Managers.Any(m => m.Id == manager.Id) || hotel.Managers.Count == 1) throw new NotAllowedException("The hotel must have another manager before this manager can be deleted");
 
             var result = await userManager.DeleteAsync(manager);
 
@@ -240,7 +248,7 @@ namespace HotelManagement.Application.Services
 
             var guest = await userManager.FindByIdAsync(guestId);
 
-            if (guest is null) throw new NotFoundException($"Guest '{guest.FirstName} {guest.LastName}' Not Found");
+            if (guest is null) throw new NotFoundException($"Guest '{guestId}' Not Found");
 
             var roles = await userManager.GetRolesAsync(guest);
 
@@ -248,7 +256,9 @@ namespace HotelManagement.Application.Services
 
             var result = await reservationService.HasActiveOrUpcomingReservations(guestId);
 
-            if (result == false) throw new NotFoundException($"The guest '{guest.FirstName} {guest.LastName}' doesnt have any reservations");
+            if (result != false) throw new NotFoundException($"The guest '{guest.FirstName} {guest.LastName}' doesnt have any reservations");
+
+            await userManager.DeleteAsync(guest);
 
             return 1;
         }

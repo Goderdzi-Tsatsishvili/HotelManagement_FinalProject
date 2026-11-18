@@ -4,6 +4,7 @@ using HotelManagement.Application.Models.Hotel;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using System.Net;
+using System.Security.Claims;
 
 namespace HotelManagement.API.Controllers
 {
@@ -91,7 +92,11 @@ namespace HotelManagement.API.Controllers
         [HttpPatch("update-hotel/{hotelId}")]
         public async Task<IActionResult> UpdateHotel([FromRoute] int hotelId, [FromForm] HotelForUpdatingDto model, [FromQuery] int? imageId)
         {
-            var res = await hotelService.UpdateHotelAsync(hotelId, model, imageId);
+            var userId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var isAdmin = User.IsInRole("Admin");
+
+            var res = await hotelService.UpdateHotelAsync(hotelId, model, imageId, userId, isAdmin);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,

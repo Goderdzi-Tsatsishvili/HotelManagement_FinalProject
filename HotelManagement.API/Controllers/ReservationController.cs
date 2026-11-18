@@ -30,10 +30,13 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
+        [Authorize(Roles = "Guest")]
         [HttpGet("reservations/{reservationId}")]
         public async Task<IActionResult> GetReservation([FromRoute] int reservationId)
         {
-            var reservation = await reservationService.GetReservationAsync(reservationId);
+            var guestId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var reservation = await reservationService.GetReservationAsync(reservationId, guestId);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,
@@ -45,10 +48,13 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
+        [Authorize(Roles = "Manager, Admin")]
         [HttpGet("{hotelId}/reservations/get-all-of-hotel")]
         public async Task<IActionResult> GetReservationsOfHotel([FromRoute] int hotelId, [FromQuery] PagedRequestDto parameters)
         {
-            var reservations = await reservationService.GetReservationsOfHotelAsync(hotelId, parameters);
+            var guestId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var reservations = await reservationService.GetReservationsOfHotelAsync(hotelId, parameters, guestId);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,
@@ -63,15 +69,12 @@ namespace HotelManagement.API.Controllers
         [Authorize(Roles = "Guest")]
         [HttpGet("reservations/search")]
         public async Task<IActionResult> GetReservationsBySearch(
-            [FromQuery] PagedRequestDto parameters,  
-            [FromQuery] int? roomId, 
-            [FromQuery] int? hotelId,
-            [FromQuery] bool? active,
-            [FromQuery] DateTime? date)
+            [FromQuery] PagedRequestDto parameters,
+            [FromQuery] ReservationForGettingBySearchDto searchParams)
         {
             var guestId = User.FindFirstValue(ClaimTypes.NameIdentifier);
 
-            var reservations = await reservationService.GetReservationsBySearchParamsAsync(parameters, hotelId, guestId, roomId, active, date);
+            var reservations = await reservationService.GetReservationsBySearchParamsAsync(parameters, guestId, searchParams);
 
             var resp = new CommonResponse()
             {
@@ -84,6 +87,7 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
+        [Authorize(Roles = "Guest")]
         [HttpGet("reservations/get-all-of-guest")]
         public async Task<IActionResult> GetAllReservationsOfGuest([FromQuery] PagedRequestDto parameters)
         {
@@ -101,10 +105,13 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
+        [Authorize(Roles = "Guest")]
         [HttpPatch("reservations/{reservationId}/update")]
         public async Task<IActionResult> UpdateReservation([FromRoute] int reservationId, [FromBody] ReservationForUpdatingDto model)
         {
-            var res = await reservationService.UpdateReservationAsync(reservationId, model);
+            var guestId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var res = await reservationService.UpdateReservationAsync(reservationId, model, guestId);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,
@@ -116,10 +123,13 @@ namespace HotelManagement.API.Controllers
             return StatusCode(resp.HttpStatusCode, resp);
         }
 
+        [Authorize(Roles = "Guest")]
         [HttpDelete("reservations/{reservationId}/delete")]
         public async Task<IActionResult> DeleteReservation([FromRoute] int reservationId)
         {
-            var res = await reservationService.DeleteReservationAsync(reservationId);
+            var guestId = User.FindFirstValue(ClaimTypes.NameIdentifier);
+
+            var res = await reservationService.DeleteReservationAsync(reservationId, guestId);
             var resp = new CommonResponse()
             {
                 Message = CommonResponseMessage.SuccessMessage,

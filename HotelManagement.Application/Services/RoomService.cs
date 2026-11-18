@@ -6,17 +6,23 @@ using HotelManagement.Application.Models.Common;
 using HotelManagement.Application.Models.Room;
 using HotelManagement.Domain.Entities;
 using MapsterMapper;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using System.Linq.Expressions;
 
 namespace HotelManagement.Application.Services
 {
-    public class RoomService(IRoomRepository roomRepo, IMapper mapper, IRoomImageRepo roomImageRepo, ICloudinaryService cloudinaryService) : IRoomService
+    public class RoomService(IRoomRepository roomRepo, IMapper mapper, IRoomImageRepo roomImageRepo, ICloudinaryService cloudinaryService, UserManager<AppUser> userManager) : IRoomService
     {
-        public async Task<int> CreateNewRoomAsync(int hotelId, RoomForCreatingDto model)
+        public async Task<int> CreateNewRoomAsync(int hotelId, RoomForCreatingDto model, string userId, bool isAdmin)
         {
             if (model is null) throw new BadRequestException("Request model cannot be null");
             if (model.Price <= 0) throw new NotAllowedException("The room price cannot be less than or equal to 0");
+
+            var user = await userManager.FindByIdAsync(userId);
+            if(user is null) throw new BadRequestException($"User not found");
+
+            if (!isAdmin && user.HotelId != hotelId) throw new NotAllowedException("You are not allowed to create a room for this hotel");
 
             var newRoom = mapper.Map<Room>(model);
             newRoom.HotelId = hotelId;
@@ -98,7 +104,7 @@ namespace HotelManagement.Application.Services
             return MapToPagedResponse(rooms, parameters);
         }
 
-        public async Task<int> UpdateRoomAsync(int hotelId, int roomId, RoomForUpdatingDto model, int? imageId)
+        public async Task<int> UpdateRoomAsync(int hotelId, int roomId, RoomForUpdatingDto model, int? imageId, string userId, bool isAdmin)
         {
             if (model is null) throw new BadRequestException("Request model cannot be null");
             if (roomId <= 0) throw new BadRequestException("Room Id cannot be less than or equal to 0");
@@ -110,7 +116,12 @@ namespace HotelManagement.Application.Services
 
             if (room is null) throw new NotFoundException($"Room with the Id {roomId} not found");
 
-            if(imageId.HasValue)
+            var user = await userManager.FindByIdAsync(userId);
+            if (user is null) throw new BadRequestException("User not found");
+
+            if(!isAdmin && user.HotelId != hotelId) throw new NotAllowedException("You are not allowed to update a room for this hotel");
+
+            if (imageId.HasValue)
             {
                 var image = await roomImageRepo.GetAsync(filter: ri => ri.Id == imageId.Value && ri.RoomId == roomId);
                 if (image is null) throw new NotFoundException($"Room Image with the Id {imageId} not found");
@@ -135,7 +146,7 @@ namespace HotelManagement.Application.Services
             return await roomRepo.SaveAsync();
         }
 
-        public async Task<int> DeleteRoomAsync(int hotelId, int roomId)
+        public async Task<int> DeleteRoomAsync(int hotelId, int roomId, string userId, bool isAdmin)
         {
             if (hotelId <= 0) throw new BadRequestException("Hotel Id cannot be less than or equal to 0");
             if (roomId <= 0) throw new BadRequestException("Room Id cannot be less than or equal to 0");
@@ -145,6 +156,11 @@ namespace HotelManagement.Application.Services
                 include: r => r
                 .Include(r => r.ReservationRooms)
                     .ThenInclude(rr => rr.Reservation));
+
+            var user = await userManager.FindByIdAsync(userId);
+            if (user is null) throw new BadRequestException("User not found");
+
+            if(!isAdmin && user.HotelId != hotelId) throw new NotAllowedException("You are not allowed to delete a room for this hotel");
 
             if (room is null) throw new NotFoundException($"Room with the Id {roomId} not found");
             if (room.ReservationRooms
