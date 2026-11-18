@@ -1,5 +1,4 @@
-﻿
-using HotelManagement.Application.Services;
+﻿using HotelManagement.Application.Services;
 using Microsoft.Extensions.Caching.Distributed;
 using Moq;
 using System.Text;

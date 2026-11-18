@@ -1,5 +1,4 @@
-﻿
-using HotelManagement.Application.Contracts.Persistence;
+﻿using HotelManagement.Application.Contracts.Persistence;
 using HotelManagement.Application.Exceptions;
 using HotelManagement.Application.Models.Common;
 using HotelManagement.Application.Models.Review;

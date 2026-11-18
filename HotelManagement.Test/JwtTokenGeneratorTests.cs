@@ -1,5 +1,4 @@
-﻿
-using HotelManagement.Application.Services;
+﻿using HotelManagement.Application.Services;
 using HotelManagement.Domain.Entities;
 using Microsoft.Extensions.Configuration;
 using Moq;

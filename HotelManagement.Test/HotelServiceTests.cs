@@ -170,7 +170,7 @@ namespace HotelManagement.Test
             _hotelRepoMock.Verify(r => r.GetAsync(It.IsAny<Expression<Func<Hotel, bool>>>(),
                                                   It.IsAny<bool>(),
                                                   It.IsAny<CancellationToken>(),
-                                                  It.IsAny<Func<IQueryable<Hotel>, IQueryable<Hotel>>>()),Times.Never);
+                                                  It.IsAny<Func<IQueryable<Hotel>, IQueryable<Hotel>>>()), Times.Never);
         }
 
         [Fact]
