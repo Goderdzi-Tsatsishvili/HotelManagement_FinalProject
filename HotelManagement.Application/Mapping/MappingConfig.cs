@@ -31,6 +31,8 @@ namespace HotelManagement.Application.Mapping
                 .Map(dest => dest.Url, src => src.Url);
             config.NewConfig<CloudinaryUploadResult, RoomImage>()
                 .Map(dest => dest.Url, src => src.Url);
+            config.NewConfig<CloudinaryUploadResult, UserPhoto>()
+                .Map(dest => dest.Url, src => src.Url);
 
             config.NewConfig<RoomForCreatingDto, Room>()
                 .Ignore(dest => dest.RoomImages);

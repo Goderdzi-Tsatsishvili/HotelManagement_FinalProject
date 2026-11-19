@@ -2,6 +2,7 @@
 using HotelManagement.Application.Contracts.Service;
 using HotelManagement.Application.Exceptions;
 using HotelManagement.Application.Models.Auth;
+using HotelManagement.Application.Models.Cloudinary;
 using HotelManagement.Application.Models.Guest;
 using HotelManagement.Application.Models.Manager;
 using HotelManagement.Domain.Entities;
@@ -20,6 +21,8 @@ namespace HotelManagement.Application.Services
         IEmailService emailService,
         IHotelService hotelService,
         IReservationService reservationService,
+        ICloudinaryService cloudinaryService,
+        IUserPhotoRepo userPhotoRepo,
         UserManager<AppUser> userManager,
         SignInManager<AppUser> signInManager,
         RoleManager<IdentityRole> roleManager,
@@ -202,6 +205,25 @@ namespace HotelManagement.Application.Services
             if (guest is null) throw new NotFoundException("Guest not found");
 
             return mapper.Map<GuestForGettingDto>(guest);
+        }
+
+        public async Task<int> UploadUserPhoto(string userId, CloudinaryUploadRequest image)
+        {
+            if (userId is null) throw new BadRequestException("UserId cannot be null");
+            if (image.File is null) throw new BadRequestException("No Image File Provided");
+
+            var user = await userManager.FindByIdAsync(userId);
+
+            if (user is null) throw new NotFoundException("User not found");
+
+            var uploadResult = await cloudinaryService.UploadUserPhotoAsync(image.File);
+
+            var mappedImage = mapper.Map<UserPhoto>(uploadResult);
+
+            user.UserPhotos.Add(mappedImage);
+
+            await userPhotoRepo.AddAsync(mappedImage);
+            return await userPhotoRepo.SaveAsync();
         }
 
         public async Task<ManagerForGettingDto> GetManagerByIdAsync(string managerId)

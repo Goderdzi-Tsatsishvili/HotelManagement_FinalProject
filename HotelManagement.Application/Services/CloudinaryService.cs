@@ -2,10 +2,10 @@
 using CloudinaryDotNet.Actions;
 using HotelManagement.Application.Models.Cloudinary;
 using HotelManagement.Application.Contracts.Service;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Configuration;
 using HotelManagement.Application.Contracts.Persistence;
 using HotelManagement.Application.Exceptions;
+using Microsoft.AspNetCore.Http;
 
 namespace HotelManagement.Application.Services
 {

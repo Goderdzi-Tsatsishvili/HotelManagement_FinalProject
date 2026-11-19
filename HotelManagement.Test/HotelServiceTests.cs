@@ -113,13 +113,21 @@ namespace HotelManagement.Test
         [Fact]
         public async Task CreateNewHotelAsync_WhenModelHasImages_UploadsImagesAndSaves()
         {
-            var mockFile = new Mock<IFormFile>();
+            var mockFormFile = new Mock<IFormFile>();
+            var uploadRequest = new CloudinaryUploadRequest
+            {
+                File = mockFormFile.Object,
+                IsMain = true
+            };
+
             var model = new HotelForCreatingDto
             {
                 Name = "Resort Hotel",
                 Rating = 4,
-                HotelImages = new List<IFormFile> { mockFile.Object }
+                HotelImages = new List<CloudinaryUploadRequest> { uploadRequest }
             };
+
+            var expectedFiles = model.HotelImages.Select(img => img.File).ToList();
 
             var mappedHotel = new Hotel
             {
@@ -129,15 +137,16 @@ namespace HotelManagement.Test
             };
 
             var uploadResults = new List<CloudinaryUploadResult>
-        {
-            new CloudinaryUploadResult("http://cloudinary.com/image.jpg", "sample_public_id")
-        };
+    {
+        new CloudinaryUploadResult("http://cloudinary.com/image.jpg", "sample_public_id")
+    };
 
             var mappedImage = new HotelImage { Url = "http://cloudinary.com/image.jpg" };
 
             _mapperMock.Setup(m => m.Map<Hotel>(model)).Returns(mappedHotel);
-            _cloudinaryServiceMock.Setup(c => c.UploadHotelImagesAsync(model.HotelImages))
-                                  .ReturnsAsync(uploadResults);
+            _cloudinaryServiceMock.Setup(c => c.UploadHotelImagesAsync(It.Is<IEnumerable<IFormFile>>(
+                    files => files.SequenceEqual(expectedFiles))))
+                .ReturnsAsync(uploadResults);
 
             _mapperMock.Setup(m => m.Map<HotelImage>(uploadResults[0])).Returns(mappedImage);
 
@@ -149,8 +158,10 @@ namespace HotelManagement.Test
             Assert.Equal(1, result);
             Assert.Single(mappedHotel.HotelImages);
             Assert.Equal("http://cloudinary.com/image.jpg", mappedHotel.HotelImages.First().Url);
+            Assert.True(mappedHotel.HotelImages.First().IsMain);
 
-            _cloudinaryServiceMock.Verify(c => c.UploadHotelImagesAsync(model.HotelImages), Times.Once);
+            _cloudinaryServiceMock.Verify(c => c.UploadHotelImagesAsync(It.Is<IEnumerable<IFormFile>>(
+                files => files.SequenceEqual(expectedFiles))), Times.Once);
             _hotelRepoMock.Verify(r => r.AddAsync(mappedHotel), Times.Once);
             _hotelRepoMock.Verify(r => r.SaveAsync(), Times.Once);
         }

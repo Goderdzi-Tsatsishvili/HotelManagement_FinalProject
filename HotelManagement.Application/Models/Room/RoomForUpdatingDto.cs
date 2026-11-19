@@ -1,5 +1,5 @@
 ﻿
-using Microsoft.AspNetCore.Http;
+using HotelManagement.Application.Models.Cloudinary;
 
 namespace HotelManagement.Application.Models.Room
 {
@@ -7,6 +7,6 @@ namespace HotelManagement.Application.Models.Room
     {
         public string? Name { get; set; }
         public decimal? Price { get; set; }
-        public ICollection<IFormFile>? RoomImages { get; set; }
+        public List<CloudinaryUploadRequest>? RoomImages { get; set; }
     }
 }

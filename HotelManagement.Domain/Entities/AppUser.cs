@@ -14,6 +14,7 @@ namespace HotelManagement.Domain.Entities
         public int? HotelId { get; set; } = null;
 
         //Navigation Properties
+        public ICollection<UserPhoto> UserPhotos { get; set; } = new List<UserPhoto>();
         public Hotel ManagerHotel { get; set; }
         public ICollection<Reservation> Reservations { get; set; }
         public ICollection<RefreshToken> RefreshTokens { get; set; }

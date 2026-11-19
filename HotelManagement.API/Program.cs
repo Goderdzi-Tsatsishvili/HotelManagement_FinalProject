@@ -86,6 +86,7 @@ builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IHotelImageRepo, HotelImageRepo>();
 builder.Services.AddScoped<IRoomImageRepo, RoomImageRepo>();
 builder.Services.AddScoped<IReviewRepo, ReviewRepo>();
+builder.Services.AddScoped<IUserPhotoRepo, UserPhotoRepo>();
 
 //Services
 builder.Services.AddScoped<IJwtTokenGenerator, JwtTokenGenerator>();

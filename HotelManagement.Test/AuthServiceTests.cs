@@ -1,7 +1,9 @@
-﻿using HotelManagement.Application.Contracts.Persistence;
+﻿using FluentAssertions;
+using HotelManagement.Application.Contracts.Persistence;
 using HotelManagement.Application.Contracts.Service;
 using HotelManagement.Application.Exceptions;
 using HotelManagement.Application.Models.Auth;
+using HotelManagement.Application.Models.Cloudinary;
 using HotelManagement.Application.Models.Guest;
 using HotelManagement.Application.Models.Hotel;
 using HotelManagement.Application.Services;
@@ -27,6 +29,8 @@ namespace HotelManagement.Test
         private readonly Mock<IEmailService> _emailServiceMock;
         private readonly Mock<IHotelService> _hotelServiceMock;
         private readonly Mock<IReservationService> _reservationServiceMock;
+        private readonly Mock<IUserPhotoRepo> _userPhotoRepoMock;
+        private readonly Mock<ICloudinaryService> _cloudinaryServiceMock;
         private readonly Mock<IMapper> _mapperMock;
         private readonly AuthService _sut;
 
@@ -52,6 +56,8 @@ namespace HotelManagement.Test
             _otpServiceMock = new Mock<IOtpService>();
             _emailServiceMock = new Mock<IEmailService>();
             _hotelServiceMock = new Mock<IHotelService>();
+            _cloudinaryServiceMock = new Mock<ICloudinaryService>();
+            _userPhotoRepoMock = new Mock<IUserPhotoRepo>();
             _reservationServiceMock = new Mock<IReservationService>();
             _mapperMock = new Mock<IMapper>();
 
@@ -64,6 +70,8 @@ namespace HotelManagement.Test
                 _emailServiceMock.Object,
                 _hotelServiceMock.Object,
                 _reservationServiceMock.Object,
+                _cloudinaryServiceMock.Object,
+                _userPhotoRepoMock.Object,
                 _userManagerMock.Object,
                 _signInManagerMock.Object,
                 _roleManagerMock.Object,
@@ -295,6 +303,120 @@ namespace HotelManagement.Test
 
             Assert.NotNull(result);
             Assert.Equal(expectedDto.Id, result.Id);
+        }
+
+        //UserPhoto upload tests
+
+        [Fact]
+        public async Task UploadUserPhoto_WhenUserIdIsNull_ThrowsBadRequestException()
+        {
+            // Arrange
+            var request = new CloudinaryUploadRequest { File = Mock.Of<IFormFile>(), IsMain = true };
+
+            // Act
+            Func<Task> act = async () => await _sut.UploadUserPhoto(null!, request);
+
+            // Assert
+            await act.Should().ThrowAsync<BadRequestException>()
+                .WithMessage("UserId cannot be null");
+
+            _userManagerMock.Verify(x => x.FindByIdAsync(It.IsAny<string>()), Times.Never);
+            _cloudinaryServiceMock.Verify(x => x.UploadUserPhotoAsync(It.IsAny<IFormFile>()), Times.Never);
+            _userPhotoRepoMock.Verify(x => x.SaveAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UploadUserPhoto_WhenImageFileIsNull_ThrowsBadRequestException()
+        {
+            // Arrange
+            var request = new CloudinaryUploadRequest { File = null!, IsMain = true };
+
+            // Act
+            Func<Task> act = async () => await _sut.UploadUserPhoto("user-123", request);
+
+            // Assert
+            await act.Should().ThrowAsync<BadRequestException>()
+                .WithMessage("No Image File Provided");
+
+            _userManagerMock.Verify(x => x.FindByIdAsync(It.IsAny<string>()), Times.Never);
+            _cloudinaryServiceMock.Verify(x => x.UploadUserPhotoAsync(It.IsAny<IFormFile>()), Times.Never);
+            _userPhotoRepoMock.Verify(x => x.SaveAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UploadUserPhoto_WhenUserNotFound_ThrowsNotFoundException()
+        {
+            // Arrange
+            var fileMock = new Mock<IFormFile>();
+            var request = new CloudinaryUploadRequest { File = fileMock.Object, IsMain = true };
+
+            _userManagerMock
+                .Setup(x => x.FindByIdAsync("missing-user"))
+                .ReturnsAsync((AppUser?)null);
+
+            // Act
+            Func<Task> act = async () => await _sut.UploadUserPhoto("missing-user", request);
+
+            // Assert
+            await act.Should().ThrowAsync<NotFoundException>()
+                .WithMessage("User not found");
+
+            _cloudinaryServiceMock.Verify(x => x.UploadUserPhotoAsync(It.IsAny<IFormFile>()), Times.Never);
+            _userPhotoRepoMock.Verify(x => x.AddAsync(It.IsAny<UserPhoto>()), Times.Never);
+            _userPhotoRepoMock.Verify(x => x.SaveAsync(), Times.Never);
+        }
+
+        [Fact]
+        public async Task UploadUserPhoto_WhenValid_UploadsPhotoMapsAddsToUserAndRepoAndReturnsSavedCount()
+        {
+            // Arrange
+            const string userId = "user-123";
+            var fileMock = new Mock<IFormFile>();
+            var request = new CloudinaryUploadRequest { File = fileMock.Object, IsMain = true };
+
+            var user = new AppUser
+            {
+                Id = userId,
+                UserPhotos = new List<UserPhoto>()
+            };
+
+            var cloudinaryResult = new CloudinaryUploadResult("https://res.cloudinary.com/demo/image/upload/avatar.jpg", "users/avatar");
+
+            var mappedPhoto = new UserPhoto
+            {
+                Url = cloudinaryResult.Url,
+                PublicId = cloudinaryResult.PublicId
+            };
+
+            _userManagerMock
+                .Setup(x => x.FindByIdAsync(userId))
+                .ReturnsAsync(user);
+
+            _cloudinaryServiceMock
+                .Setup(x => x.UploadUserPhotoAsync(fileMock.Object))
+                .ReturnsAsync(cloudinaryResult);
+
+            _mapperMock
+                .Setup(x => x.Map<UserPhoto>(cloudinaryResult))
+                .Returns(mappedPhoto);
+
+            _userPhotoRepoMock
+                .Setup(x => x.AddAsync(mappedPhoto))
+                .Returns(Task.CompletedTask);
+
+            _userPhotoRepoMock
+                .Setup(x => x.SaveAsync())
+                .ReturnsAsync(1);
+
+            // Act
+            var result = await _sut.UploadUserPhoto(userId, request);
+
+            // Assert
+            result.Should().Be(1);
+            user.UserPhotos.Should().ContainSingle().Which.Should().BeSameAs(mappedPhoto);
+
+            _userPhotoRepoMock.Verify(x => x.AddAsync(mappedPhoto), Times.Once);
+            _userPhotoRepoMock.Verify(x => x.SaveAsync(), Times.Once);
         }
 
         //GetManagerByIdTests

@@ -11,6 +11,8 @@ namespace HotelManagement.Domain.Entities
         [DatabaseGenerated(DatabaseGeneratedOption.Identity)]
         public int Id { get; set; }
         public string Name { get; set; }
+
+        [Column(TypeName = "decimal(2,1)")]
         public decimal Rating { get; set; }
         public string Country { get; set; }
         public string City { get; set; }

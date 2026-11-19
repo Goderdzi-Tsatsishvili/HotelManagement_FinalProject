@@ -15,6 +15,8 @@ namespace HotelManagement.Domain.Entities
 
         [ForeignKey(nameof(Hotel))]
         public int? HotelId { get; set; }
+
+        [Column(TypeName = "decimal(2,1)")]
         public decimal Rating { get; set; }
         public string Comment { get; set; } = "";
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

@@ -135,7 +135,7 @@ namespace HotelManagement.Infrastructure.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<decimal>("Rating")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(2,1)");
 
                     b.HasKey("Id");
 
@@ -297,7 +297,7 @@ namespace HotelManagement.Infrastructure.Migrations
                         .HasColumnType("int");
 
                     b.Property<decimal>("Rating")
-                        .HasColumnType("decimal(18,2)");
+                        .HasColumnType("decimal(2,1)");
 
                     b.HasKey("Id");
 
@@ -651,7 +651,7 @@ namespace HotelManagement.Infrastructure.Migrations
             modelBuilder.Entity("HotelManagement.Domain.Entities.UserPhoto", b =>
                 {
                     b.HasOne("HotelManagement.Domain.Entities.AppUser", "User")
-                        .WithMany()
+                        .WithMany("UserPhoto")
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -715,6 +715,8 @@ namespace HotelManagement.Infrastructure.Migrations
                     b.Navigation("RefreshTokens");
 
                     b.Navigation("Reservations");
+
+                    b.Navigation("UserPhoto");
                 });
 
             modelBuilder.Entity("HotelManagement.Domain.Entities.Hotel", b =>

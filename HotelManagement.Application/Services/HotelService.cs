@@ -25,11 +25,14 @@ namespace HotelManagement.Application.Services
 
             if (model.HotelImages is { Count: > 0 })
             {
-                var uploadResults = await cloudinaryService.UploadHotelImagesAsync(model.HotelImages);
+                var files = model.HotelImages.Select(img => img.File).ToList();
 
-                foreach (var upload in uploadResults)
+                var uploadResults = await cloudinaryService.UploadHotelImagesAsync(files);
+
+                for(int i = 0; i < uploadResults.Count; i++)
                 {
-                    var image = mapper.Map<HotelImage>(upload);
+                    var image = mapper.Map<HotelImage>(uploadResults[i]);
+                    image.IsMain = model.HotelImages[i].IsMain;
 
                     newHotel.HotelImages.Add(image);
                 }
@@ -144,11 +147,14 @@ namespace HotelManagement.Application.Services
 
             if(model.HotelImages != null)
             {
-                var uploadResults = await cloudinaryService.UploadHotelImagesAsync(model.HotelImages);
+                var files = model.HotelImages.Select(img => img.File).ToList();
 
-                foreach (var upload in uploadResults)
+                var uploadResults = await cloudinaryService.UploadHotelImagesAsync(files);
+
+                for(int i = 0; i < uploadResults.Count; i++)
                 {
-                    var image = mapper.Map<HotelImage>(upload);
+                    var image = mapper.Map<HotelImage>(uploadResults[i]);
+                    image.IsMain = model.HotelImages[i].IsMain;
 
                     hotel.HotelImages.Add(image);
                 }
