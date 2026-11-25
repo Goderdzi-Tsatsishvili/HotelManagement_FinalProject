@@ -1,0 +1,427 @@
+$bg-main: #e6efee;
+$surface: #ffffff;
+$surface-subtle: #f9fafb;
+$surface-hover: #f3f4f6;
+
+$ink-primary: #111827;
+$ink-secondary: #4b5563;
+$ink-muted: #6b7280;
+$ink-subtle: #9ca3af;
+
+$brand-primary: #102a3a;
+$brand-primary-hover: #1f3d52;
+
+$border-color: #d1d5db;
+$star-empty: #d1d5db;
+$star-filled: #f59e0b;
+$badge-rating-bg: #fef3c7;
+
+$shadow-card: 0 6px 16px rgba(16, 42, 58, 0.08);
+$shadow-card-hover: 0 12px 24px rgba(16, 42, 58, 0.14);
+$shadow-modal: 0 20px 40px rgba(16, 42, 58, 0.22);
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:host {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background-color: $bg-main;
+}
+
+.hotel-page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 20px 60px 20px;
+  box-sizing: border-box;
+  animation: pageFadeIn 0.25s ease-out;
+
+  .list-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 28px;
+
+    .page-header {
+      font-size: 48px;
+      margin: 0;
+      color: $ink-primary;
+    }
+
+    .action-btn {
+      background-color: $brand-primary;
+      color: $surface;
+      border: none;
+      padding: 12px 22px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+
+      &:hover {
+        background-color: $brand-primary-hover;
+        transform: translateY(-2px);
+      }
+    }
+  }
+
+  .filter-popup-overlay {
+    position: fixed;
+    inset: 0;
+    background-color: rgba(16, 42, 58, 0.45);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    z-index: 1000;
+
+    .filter-popup-content.card-styled {
+      width: 100%;
+      max-width: 440px;
+      background-color: $surface;
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: $shadow-modal;
+      box-sizing: border-box;
+
+      .filter-title {
+        margin: 0 0 20px 0;
+        font-size: 22px;
+        color: $brand-primary;
+      }
+
+      .filter-form-field {
+        display: flex;
+        flex-direction: column;
+        margin-bottom: 18px;
+
+        label {
+          font-size: 14px;
+          font-weight: 600;
+          color: $ink-secondary;
+          margin-bottom: 6px;
+        }
+
+        input[type='text'] {
+          padding: 10px 12px;
+          border: 1px solid $border-color;
+          border-radius: 8px;
+          font-size: 15px;
+          color: $ink-primary;
+          background-color: $surface;
+          transition:
+            border-color 0.2s ease,
+            box-shadow 0.2s ease;
+
+          &:focus {
+            outline: none;
+            border-color: $brand-primary;
+            box-shadow: 0 0 0 3px rgba(16, 42, 58, 0.12);
+          }
+        }
+      }
+
+      .rating-filter {
+        .rating-label-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          margin-bottom: 10px;
+
+          label {
+            margin-bottom: 0;
+          }
+
+          .selected-rating-readout {
+            font-size: 13px;
+            font-weight: 700;
+            color: $brand-primary;
+            background-color: $badge-rating-bg;
+            padding: 2px 8px;
+            border-radius: 6px;
+          }
+        }
+
+        .rating-select.half-star-rating {
+          display: inline-flex;
+          align-items: center;
+          gap: 8px;
+          user-select: none;
+
+          .star-slot {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            transition:
+              transform 0.15s ease,
+              background-color 0.15s ease,
+              box-shadow 0.15s ease;
+
+            .star-glyph-wrap {
+              position: relative;
+              display: inline-block;
+              font-size: 28px;
+              line-height: 1;
+              pointer-events: none;
+
+              .star-base {
+                display: block;
+                color: $star-empty;
+              }
+
+              .star-fill {
+                position: absolute;
+                top: 0;
+                left: 0;
+                height: 100%;
+                overflow: hidden;
+                white-space: nowrap;
+                color: $star-filled;
+                transition: width 0.15s ease;
+              }
+            }
+
+            .star-half-hit {
+              position: absolute;
+              top: 0;
+              bottom: 0;
+              width: 50%;
+              padding: 0;
+              margin: 0;
+              border: none;
+              background: transparent;
+              cursor: pointer;
+              z-index: 2;
+
+              &:focus-visible {
+                outline: 2px solid $brand-primary;
+                border-radius: 4px;
+              }
+            }
+
+            .star-half-left {
+              left: 0;
+            }
+
+            .star-half-right {
+              right: 0;
+            }
+          }
+        }
+      }
+
+      .filter-popup-actions {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 24px;
+        gap: 12px;
+
+        .apply-filters-btn {
+          background-color: $brand-primary;
+          color: $surface;
+          border: none;
+          padding: 10px 20px;
+          border-radius: 8px;
+          font-weight: 700;
+          font-size: 14px;
+          cursor: pointer;
+          transition: background-color 0.2s ease;
+
+          &:hover {
+            background-color: $brand-primary-hover;
+          }
+        }
+
+        .clear-filters-link {
+          background: transparent;
+          border: none;
+          color: $ink-muted;
+          font-size: 14px;
+          font-weight: 600;
+          cursor: pointer;
+          padding: 6px 8px;
+
+          &:hover {
+            color: $ink-primary;
+            text-decoration: underline;
+          }
+        }
+      }
+    }
+  }
+
+  .hotel-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 24px;
+
+    &:has(> .hotel-card:only-of-type) {
+      grid-template-columns: minmax(0, 380px);
+      justify-content: center;
+    }
+
+    .hotel-card {
+      display: flex;
+      flex-direction: column;
+      background-color: $surface;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: $shadow-card;
+      cursor: pointer;
+      transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease;
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: $shadow-card-hover;
+      }
+
+      .hotel-info {
+        display: flex;
+        flex-direction: column;
+        flex: 1 1 auto;
+
+        .hotel-images {
+          width: 100%;
+          height: 200px;
+          background-color: $surface-subtle;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          overflow: hidden;
+
+          .hotel-card-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+          }
+
+          .image-placeholder {
+            margin: 0;
+            color: $ink-subtle;
+            font-size: 14px;
+          }
+        }
+
+        .card-info {
+          padding: 18px 20px;
+          display: flex;
+          flex-direction: column;
+          gap: 6px;
+
+          .hotel-name {
+            margin: 0 0 4px 0;
+            font-size: 20px;
+            color: $brand-primary;
+          }
+
+          .info-item {
+            margin: 0;
+            font-size: 14px;
+            color: $ink-secondary;
+          }
+
+          .hotel-rating {
+            font-weight: 600;
+            color: $ink-primary;
+          }
+        }
+      }
+
+      .hotel-card-actions {
+        padding: 0 20px 18px 20px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+
+        .edit-hotel-btn {
+          background-color: $brand-primary;
+          color: $surface;
+          border: none;
+          padding: 8px 16px;
+          border-radius: 8px;
+          font-weight: 700;
+          font-size: 14px;
+          cursor: pointer;
+          transition:
+            background-color 0.2s ease,
+            transform 0.2s ease;
+
+          &:hover {
+            background-color: $brand-primary-hover;
+            transform: translateY(-1px);
+          }
+        }
+      }
+    }
+
+    .no-hotels-placeholder {
+      grid-column: 1 / -1;
+      text-align: center;
+      background-color: $surface;
+      padding: 40px 24px;
+      border-radius: 12px;
+      box-shadow: $shadow-card;
+      color: $ink-muted;
+      font-size: 16px;
+      margin: 0;
+    }
+  }
+
+  .pagination-bar {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 18px;
+    margin-top: 36px;
+
+    .page-button {
+      background-color: $brand-primary;
+      color: $surface;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition:
+        background-color 0.2s ease,
+        opacity 0.2s ease;
+
+      &:hover:not(:disabled) {
+        background-color: $brand-primary-hover;
+      }
+
+      &:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+    }
+
+    .page-indicator {
+      font-size: 14px;
+      font-weight: 600;
+      color: $ink-primary;
+    }
+  }
+}

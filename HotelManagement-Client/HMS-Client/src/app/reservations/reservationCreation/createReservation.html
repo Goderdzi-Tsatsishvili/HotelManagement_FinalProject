@@ -1,0 +1,123 @@
+<div class="reservation-page-container">
+  <a [routerLink]="backLink()" class="back-button"> &larr; Back </a>
+
+  <div class="reservation-header-row">
+    <h1 class="page-header">Reserve Room</h1>
+    @if (room(); as r) {
+      <span class="room-badge">{{ r.name }}</span>
+    }
+  </div>
+
+  @if (loadingRoom()) {
+    <div class="status-card">Loading room details...</div>
+  } @else {
+    <div class="reservation-layout">
+      <form class="reservation-form-card" (ngSubmit)="onSubmit($event)" novalidate>
+        <h2 class="section-title">Stay Dates</h2>
+
+        @if (!roomId()) {
+          <div class="form-field">
+            <label for="roomId">Room ID</label>
+            <input
+              id="roomId"
+              name="roomId"
+              type="number"
+              min="1"
+              [value]="roomId() ?? ''"
+              (input)="onRoomIdChange($event)"
+              placeholder="e.g. 101"
+              required
+            />
+          </div>
+        }
+
+        <div class="form-grid-two">
+          <div class="form-field">
+            <label for="checkInDate">Check-in Date</label>
+            <input
+              id="checkInDate"
+              name="checkInDate"
+              type="date"
+              [value]="checkInDate()"
+              (change)="onCheckInChange($event)"
+              required
+            />
+          </div>
+
+          <div class="form-field">
+            <label for="checkOutDate">Check-out Date</label>
+            <input
+              id="checkOutDate"
+              name="checkOutDate"
+              type="date"
+              [value]="checkOutDate()"
+              [min]="checkInDate() || null"
+              (change)="onCheckOutChange($event)"
+              required
+            />
+          </div>
+        </div>
+
+        @if (errorMessage(); as err) {
+          <p class="error-banner">{{ err }}</p>
+        }
+
+        @if (successMessage(); as msg) {
+          <p class="success-banner">{{ msg }}</p>
+        }
+
+        <div class="form-actions">
+          <button
+            type="button"
+            class="secondary-btn"
+            (click)="onCancel()"
+            [disabled]="submitting()"
+          >
+            Cancel
+          </button>
+
+          <button type="submit" class="primary-btn" [disabled]="submitting()">
+            @if (submitting()) {
+              <span>Booking...</span>
+            } @else {
+              <span>Confirm Reservation</span>
+            }
+          </button>
+        </div>
+      </form>
+
+      @if (room(); as r) {
+        <aside class="summary-card">
+          @if (mainImageUrl(); as imgUrl) {
+            <div class="summary-image-wrapper">
+              <img
+                [src]="imgUrl"
+                [alt]="'Room ' + (r.name)"
+                class="summary-image"
+              />
+            </div>
+          }
+
+          <div class="summary-body">
+            <h2 class="summary-title">{{ r.name }}</h2>
+
+            <div class="summary-breakdown">
+              <div class="summary-row">
+                <span>Nightly rate</span>
+                <span>${{ r.price | number: '1.2-2' }}</span>
+              </div>
+              <div class="summary-row">
+                <span>Nights</span>
+                <span>{{ nightsCount() }}</span>
+              </div>
+              <div class="summary-row total-row">
+                <span>Estimated total</span>
+                <span>${{ estimatedTotal() | number: '1.2-2' }}</span>
+              </div>
+            </div>
+          </div>
+        </aside>
+      }
+    </div>
+  }
+</div>

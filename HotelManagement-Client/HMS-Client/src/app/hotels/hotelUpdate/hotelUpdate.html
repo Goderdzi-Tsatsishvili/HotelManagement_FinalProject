@@ -1,0 +1,230 @@
+<div class="edit-hotel-page">
+  <div class="edit-header-row">
+    <div>
+      <h1 class="page-title">Edit Hotel</h1>
+      @if (hotelName()) {
+        <p class="page-subtitle">Updating <strong>{{ hotelName() }}</strong></p>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="secondary-btn"
+      [disabled]="submitting()"
+      (click)="cancel()"
+    >
+      Back to Hotels
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="status-card">
+      <p>Loading hotel details...</p>
+    </div>
+  } @else if (loadError()) {
+    <div class="status-card error-banner">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="primary-btn" (click)="reloadHotel()">
+        Retry
+      </button>
+    </div>
+  } @else {
+    <form
+      class="edit-hotel-form card-styled"
+      [formGroup]="editForm"
+      (ngSubmit)="onSubmit()"
+      novalidate
+    >
+      @if (submitError()) {
+        <div class="alert alert-error" role="alert">
+          {{ submitError() }}
+        </div>
+      }
+
+      @if (submitSuccess()) {
+        <div class="alert alert-success" role="status">
+          {{ submitSuccess() }}
+        </div>
+      }
+
+      <div class="form-grid">
+        <div class="form-field full-width">
+          <label for="hotelNameInput">Hotel Name *</label>
+          <input
+            id="hotelNameInput"
+            type="text"
+            formControlName="name"
+            placeholder="Enter hotel name"
+          />
+          @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
+            <span class="field-error">Hotel name is required.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="hotelCountryInput">Country *</label>
+          <input
+            id="hotelCountryInput"
+            type="text"
+            formControlName="country"
+            placeholder="Enter country"
+          />
+          @if (editForm.controls.country.touched && editForm.controls.country.invalid) {
+            <span class="field-error">Country is required.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="hotelCityInput">City *</label>
+          <input
+            id="hotelCityInput"
+            type="text"
+            formControlName="city"
+            placeholder="Enter city"
+          />
+          @if (editForm.controls.city.touched && editForm.controls.city.invalid) {
+            <span class="field-error">City is required.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="hotelAddressInput">Address *</label>
+          <input
+            id="hotelAddressInput"
+            type="text"
+            formControlName="address"
+            placeholder="Enter street address"
+          />
+          @if (editForm.controls.address.touched && editForm.controls.address.invalid) {
+            <span class="field-error">Address is required.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="hotelRatingInput">Rating (0 - 5)</label>
+          <input
+            id="hotelRatingInput"
+            type="number"
+            step="0.5"
+            min="0"
+            max="5"
+            formControlName="rating"
+            placeholder="e.g. 4.5"
+          />
+          @if (editForm.controls.rating.touched && editForm.controls.rating.invalid) {
+            <span class="field-error">Rating must be between 0 and 5.</span>
+          }
+        </div>
+
+        <div class="form-field full-width">
+          <label for="hotelDescriptionInput">Description *</label>
+          <textarea
+            id="hotelDescriptionInput"
+            rows="5"
+            formControlName="description"
+            placeholder="Describe the hotel, amenities, and location..."
+          ></textarea>
+          @if (editForm.controls.description.touched && editForm.controls.description.invalid) {
+            <span class="field-error">Description is required.</span>
+          }
+        </div>
+
+        @if (existingImages().length > 0) {
+          <div class="form-field full-width">
+            <label>
+              Current Images (select images to delete on save)
+              @if (imageIdsToDelete().length > 0) {
+                <span> — {{ imageIdsToDelete().length }} marked for deletion</span>
+              }
+            </label>
+            <div class="existing-images-grid">
+              @for (img of existingImages(); track img.id ?? img.url) {
+                @let isSelectedForDelete = isImageMarkedForDelete(img.id);
+                <div
+                  class="image-preview-item"
+                  [class.is-main]="img.isMain"
+                  [class.marked-for-delete]="isSelectedForDelete"
+                >
+                  <img [src]="img.url" [alt]="hotelName() || 'Hotel image'" />
+                  @if (img.isMain) {
+                    <span class="main-badge">Main</span>
+                  }
+                  @if (img.id != null) {
+                    <button
+                      type="button"
+                      class="delete-img-btn"
+                      (click)="toggleDeleteImage(img.id)"
+                    >
+                      {{ isSelectedForDelete ? 'Keep' : 'Delete' }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="form-field full-width">
+          <label for="hotelImagesInput">Add / Replace Images (optional)</label>
+          <input
+            id="hotelImagesInput"
+            type="file"
+            accept="image/*"
+            multiple
+            (change)="onFilesSelected($event)"
+          />
+
+          @if (selectedFiles().length > 0) {
+            <div class="main-image-selector">
+              <span class="selector-label">Selected Images (choose Main):</span>
+              <div class="radio-group">
+                @for (file of selectedFiles(); track file.name + '_' + file.size + '_' + file.lastModified) {
+                  <div class="radio-row">
+                    <label class="radio-option">
+                      <input
+                        type="radio"
+                        name="updateMainImage"
+                        [checked]="mainImageIndex() === $index"
+                        (click)="toggleMainImage($index, $event)"
+                      />
+                      <span>{{ file.name }}</span>
+                      @if (mainImageIndex() === $index) {
+                        <span class="inline-main-badge">Main</span>
+                      }
+                    </label>
+                    <button
+                      type="button"
+                      class="remove-queued-btn"
+                      (click)="removeFile($index)"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="secondary-btn"
+          [disabled]="submitting()"
+          (click)="cancel()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="primary-btn"
+          [disabled]="submitting() || editForm.invalid"
+        >
+          {{ submitting() ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>

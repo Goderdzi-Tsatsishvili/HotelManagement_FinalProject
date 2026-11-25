@@ -1,0 +1,330 @@
+$bg-main: #e6efee;
+$surface: #ffffff;
+$surface-subtle: #f9fafb;
+$surface-hover: #f3f4f6;
+
+$ink-primary: #111827;
+$ink-secondary: #4b5563;
+$ink-muted: #6b7280;
+$ink-subtle: #9ca3af;
+
+$brand-primary: #102a3a;
+$brand-primary-hover: #1f3d52;
+
+$border-color: #d1d5db;
+$badge-bg: #e0f2fe;
+$success-bg: #ecfdf5;
+$success-ink: #065f46;
+$success-border: #a7f3d0;
+$error-bg: #fef2f2;
+$error-ink: #991b1b;
+$error-border: #fecaca;
+
+$shadow-card: 0 6px 16px rgba(16, 42, 58, 0.08);
+$shadow-card-hover: 0 12px 24px rgba(16, 42, 58, 0.14);
+
+@keyframes pageFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+:host {
+  display: block;
+  width: 100%;
+  min-height: 100%;
+  background-color: $bg-main;
+}
+
+.reservation-page-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 30px 20px 60px 20px;
+  box-sizing: border-box;
+  animation: pageFadeIn 0.25s ease-out;
+
+  .back-button {
+    display: inline-block;
+    margin-bottom: 18px;
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: 700;
+    color: $ink-secondary;
+    cursor: pointer;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $brand-primary;
+      text-decoration: underline;
+    }
+  }
+
+  .reservation-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 28px;
+
+    .page-header {
+      font-size: 48px;
+      margin: 0;
+      color: $ink-primary;
+    }
+
+    .room-badge {
+      background-color: $surface;
+      color: $brand-primary;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      box-shadow: $shadow-card;
+    }
+  }
+
+  .status-card {
+    text-align: center;
+    background-color: $surface;
+    padding: 40px 24px;
+    border-radius: 12px;
+    box-shadow: $shadow-card;
+    color: $ink-muted;
+    font-size: 16px;
+  }
+
+  .reservation-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+    gap: 24px;
+    align-items: start;
+
+    @media (max-width: 900px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .reservation-form-card {
+    background-color: $surface;
+    border-radius: 12px;
+    padding: 28px;
+    box-shadow: $shadow-card;
+    box-sizing: border-box;
+
+    .section-title {
+      margin: 0 0 20px 0;
+      font-size: 22px;
+      color: $brand-primary;
+    }
+
+    .form-grid-two {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+
+      @media (max-width: 600px) {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      margin-bottom: 18px;
+
+      label {
+        font-size: 14px;
+        font-weight: 600;
+        color: $ink-secondary;
+        margin-bottom: 6px;
+      }
+
+      input[type='text'],
+      input[type='number'],
+      input[type='email'],
+      input[type='tel'],
+      input[type='date'],
+      textarea {
+        padding: 10px 12px;
+        border: 1px solid $border-color;
+        border-radius: 8px;
+        font-size: 15px;
+        font-family: inherit;
+        color: $ink-primary;
+        background-color: $surface;
+        transition:
+          border-color 0.2s ease,
+          box-shadow 0.2s ease;
+
+        &:focus {
+          outline: none;
+          border-color: $brand-primary;
+          box-shadow: 0 0 0 3px rgba(16, 42, 58, 0.12);
+        }
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 84px;
+      }
+    }
+
+    .error-banner,
+    .success-banner {
+      margin: 4px 0 18px 0;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .error-banner {
+      background-color: $error-bg;
+      color: $error-ink;
+      border: 1px solid $error-border;
+    }
+
+    .success-banner {
+      background-color: $success-bg;
+      color: $success-ink;
+      border: 1px solid $success-border;
+    }
+
+    .form-actions {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+
+      .secondary-btn {
+        background-color: $surface-subtle;
+        color: $ink-secondary;
+        border: 1px solid $border-color;
+        padding: 11px 20px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition:
+          background-color 0.2s ease,
+          color 0.2s ease;
+
+        &:hover:not(:disabled) {
+          background-color: $surface-hover;
+          color: $ink-primary;
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+
+      .primary-btn {
+        background-color: $brand-primary;
+        color: $surface;
+        border: none;
+        padding: 11px 22px;
+        border-radius: 8px;
+        font-weight: 700;
+        font-size: 14px;
+        cursor: pointer;
+        transition:
+          background-color 0.2s ease,
+          transform 0.2s ease,
+          opacity 0.2s ease;
+
+        &:hover:not(:disabled) {
+          background-color: $brand-primary-hover;
+          transform: translateY(-2px);
+        }
+
+        &:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+    }
+  }
+
+  .summary-card {
+    background-color: $surface;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: $shadow-card;
+    transition:
+      transform 0.22s ease,
+      box-shadow 0.22s ease;
+
+    &:hover {
+      transform: translateY(-3px);
+      box-shadow: $shadow-card-hover;
+    }
+
+    .summary-image-wrapper {
+      width: 100%;
+      height: 200px;
+      background-color: $surface-subtle;
+      overflow: hidden;
+
+      .summary-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+    }
+
+    .summary-body {
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+
+      .summary-title {
+        margin: 0 0 2px 0;
+        font-size: 20px;
+        font-weight: 700;
+        color: $brand-primary;
+      }
+
+      .summary-meta {
+        margin: 0;
+        font-size: 14px;
+        color: $ink-secondary;
+      }
+
+      .summary-breakdown {
+        margin-top: 14px;
+        padding-top: 14px;
+        border-top: 1px solid $border-color;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+
+        .summary-row {
+          display: flex;
+          justify-content: space-between;
+          align-items: center;
+          font-size: 14px;
+          color: $ink-secondary;
+
+          &.total-row {
+            padding-top: 10px;
+            border-top: 1px solid $surface-hover;
+            font-size: 16px;
+            font-weight: 700;
+            color: $ink-primary;
+          }
+        }
+      }
+    }
+  }
+}

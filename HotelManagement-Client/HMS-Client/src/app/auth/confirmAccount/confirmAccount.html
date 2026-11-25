@@ -1,0 +1,82 @@
+<div class="verification-container">
+  <div class="company-logo">
+    <img src="icons/Logo.png" alt="Company Logo" class="logo-image" />
+  </div>
+
+  <div class="verification-page-wrapper">
+    <div class="verification-header">
+      <h1 class="header-text">Confirm your account</h1>
+      <p class="verification-description">
+        Please enter the 6-digit code sent to {{ email }}.
+      </p>
+    </div>
+
+    <div class="input-group">
+      <input
+        type="text"
+        id="otp-input"
+        class="input-field"
+        placeholder=" "
+        maxlength="6"
+        inputmode="numeric"
+        (input)="onOtpChange($event)"
+        required
+      />
+      <label for="otp-input" class="input-label">
+        6-digit code
+      </label>
+    </div>
+
+    @if (errorMessage) {
+      <p class="error-message" role="alert">{{ errorMessage }}</p>
+    }
+
+    @if (statusMessage) {
+      <p class="status-message" role="status">{{ statusMessage }}</p>
+    }
+
+    <div class="verification-button-wrapper">
+      <button
+        type="button"
+        class="verification-button"
+        [disabled]="isSubmitting"
+        (click)="handleEmailSend()"
+      >
+        {{ isSubmitting ? "Verifying..." : "Verify" }}
+      </button>
+    </div>
+
+    <div class="code-resend-link-wrapper">
+      <p class="code-resend-link">
+        Didn't receive a 6-digit code?
+        <button
+          type="button"
+          class="verification-text"
+          [disabled]="isResending"
+          (click)="handleResendCode()"
+        >
+          {{ isResending ? "Sending..." : "Re-send code" }}
+        </button>
+      </p>
+    </div>
+
+    <div class="back-button-wrapper">
+      <a routerLink="/dashboard" class="back-button">
+        <svg
+          xmlns="http://www.w3.org/2000/svg"
+          width="16"
+          height="16"
+          fill="currentColor"
+          class="bi bi-arrow-left"
+          viewBox="0 0 16 16"
+        >
+          <path
+            fill-rule="evenodd"
+            d="M15 8a.5.5 0 0 0-.5-.5H2.707l3.147-3.146a.5.5 0 1 0-.708-.708l-4 4a.5.5 0 0 0 0 .708l4 4a.5.5 0 0 0 .708-.708L2.707 8.5H14.5A.5.5 0 0 0 15 8"
+          />
+        </svg>
+        Go Back
+      </a>
+    </div>
+  </div>
+</div>

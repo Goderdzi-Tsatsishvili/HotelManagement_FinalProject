@@ -1,0 +1,165 @@
+<div class="create-hotel-page">
+  <div class="page-header">
+    <h1>Create Hotel</h1>
+    <p class="subtitle">Add a new hotel property and upload images.</p>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <form [formGroup]="hotelForm" (ngSubmit)="onSubmit()" class="hotel-form" novalidate>
+    <section class="form-section">
+      <h2>Hotel Details</h2>
+
+      <div class="form-grid">
+        <div class="form-field full-width">
+          <label for="name">Name *</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="e.g. Grand Horizon Hotel"
+          />
+          @if (hotelForm.controls.name.touched && hotelForm.controls.name.invalid) {
+            <span class="field-error">
+              @if (hotelForm.controls.name.hasError('required')) {
+                Hotel name is required.
+              } @else if (hotelForm.controls.name.hasError('minlength')) {
+                Hotel name must be at least 2 characters.
+              }
+            </span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="rating">Rating *</label>
+          <input
+            id="rating"
+            type="number"
+            step="0.1"
+            min="0"
+            max="5"
+            formControlName="rating"
+            placeholder="e.g. 4.5"
+          />
+          @if (hotelForm.controls.rating.touched && hotelForm.controls.rating.invalid) {
+            <span class="field-error"> Enter a rating between 0 and 5. </span>
+          }
+        </div>
+
+        <div class="form-field full-width">
+          <label for="description">Description *</label>
+          <textarea
+            id="description"
+            rows="4"
+            formControlName="description"
+            placeholder="Describe the hotel, amenities, and highlights..."
+          ></textarea>
+          @if (hotelForm.controls.description.touched && hotelForm.controls.description.invalid) {
+            <span class="field-error"> Description is required. </span>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h2>Location</h2>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="country">Country *</label>
+          <input id="country" type="text" formControlName="country" placeholder="e.g. Georgia" />
+          @if (hotelForm.controls.country.touched && hotelForm.controls.country.invalid) {
+            <span class="field-error">Country is required.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="city">City *</label>
+          <input id="city" type="text" formControlName="city" placeholder="e.g. Tbilisi" />
+          @if (hotelForm.controls.city.touched && hotelForm.controls.city.invalid) {
+            <span class="field-error">City is required.</span>
+          }
+        </div>
+
+        <div class="form-field full-width">
+          <label for="address">Address *</label>
+          <input
+            id="address"
+            type="text"
+            formControlName="address"
+            placeholder="e.g. 12 Rustaveli Ave"
+          />
+          @if (hotelForm.controls.address.touched && hotelForm.controls.address.invalid) {
+            <span class="field-error">Address is required.</span>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h2>Hotel Images</h2>
+
+      <div class="form-grid">
+        <div class="form-field full-width">
+          <label for="hotelImages">Images</label>
+          <input
+            id="hotelImages"
+            type="file"
+            class="file-input"
+            accept="image/*"
+            multiple
+            (change)="onFilesSelected($event)"
+          />
+
+          @if (selectedFiles().length > 0) {
+            <ul class="file-list">
+              @for (file of selectedFiles(); track file.name + file.size + file.lastModified + $index; let i = $index) {
+                <li class="file-item">
+                  <label class="main-radio-label">
+                    <input
+                      type="radio"
+                      name="mainHotelImage"
+                      [checked]="mainImageIndex() === i"
+                      (change)="setMainImage(i)"
+                    />
+                    <span>Main</span>
+                  </label>
+
+                  <span class="file-name">{{ file.name }}</span>
+
+                  <button
+                    type="button"
+                    class="remove-file-btn"
+                    (click)="removeFile(i)"
+                    aria-label="Remove image"
+                  >
+                    &times;
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="onCancel()" [disabled]="isSubmitting()">
+        Cancel
+      </button>
+      <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Creating...' : 'Create Hotel' }}
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,281 @@
+$primary-color: #38a169;
+$border-color: #cbd5e1;
+$text-main: #1e293b;
+$text-muted: #64748b;
+$bg-white: #ffffff;
+$bg-main: #24727c;
+$error-color: #dc2626;
+$error-border: #fca5a5;
+$error-bg: #fef2f2;
+
+@keyframes iconPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes errorFadeIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.login-container {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0px;
+  margin: 0px;
+  overflow: hidden;
+
+  &::before {
+    content: "";
+    position: absolute;
+    inset: -20px;
+    background: url("../../../../public/photos/backgroundImage.jpeg")
+      no-repeat center center;
+    background-size: cover;
+    filter: blur(8px);
+    z-index: -1;
+  }
+
+  .company-logo {
+    padding: 0;
+    margin-top: 40px;
+
+    .logo-image {
+      width: 150px;
+      height: auto;
+      margin-bottom: 20px;
+    }
+  }
+
+  .login-page-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 400px;
+    height: auto;
+    background: $bg-white;
+    padding: 20px 40px;
+    border-radius: 8px;
+    box-shadow: 0 7px 10px rgba(0, 0, 0, 0.4);
+
+    .login-header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0;
+      margin: 0;
+
+      .header-text {
+        font-size: 32px;
+        font-weight: bold;
+        color: $text-main;
+        font-family: "Limelight", cursive;
+      }
+
+      .login-description {
+        font-size: 16px;
+        color: $text-muted;
+        text-align: center;
+        margin-top: 0px;
+      }
+    }
+  }
+}
+
+.error-banner {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 16px;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background-color: $error-bg;
+  border: 1px solid $error-border;
+  color: $error-color;
+  font-size: 13.5px;
+  line-height: 1.4;
+  text-align: left;
+  animation: errorFadeIn 0.2s ease-out;
+}
+
+.field-error {
+  margin: -12px 0 14px 4px;
+  color: $error-color;
+  font-size: 12.5px;
+  line-height: 1.35;
+  animation: errorFadeIn 0.18s ease-out;
+}
+
+.input-group {
+  position: relative;
+  width: 100%;
+  margin-bottom: 20px;
+
+  .input-field {
+    width: 100%;
+    padding: 14px 16px;
+    border: 2px solid $border-color;
+    border-radius: 8px;
+    font-size: 15px;
+    background: $bg-white;
+    color: $text-main;
+    box-sizing: border-box;
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &::placeholder {
+      color: transparent;
+    }
+
+    &:focus {
+      border-color: $primary-color;
+      box-shadow: 0 0 0 3px rgba(56, 161, 105, 0.15);
+    }
+
+    &.ng-invalid.ng-touched {
+      border-color: $error-color;
+
+      &:focus {
+        border-color: $error-color;
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+      }
+    }
+  }
+
+  .input-label {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    transform: translateY(-50%);
+    color: $text-muted;
+    font-size: 15px;
+    pointer-events: none;
+    transition: all 0.2s ease-in-out;
+    background: $bg-white;
+    padding: 0 4px;
+  }
+
+  .input-field:focus ~ .input-label,
+  .input-field:not(:placeholder-shown) ~ .input-label {
+    top: 0;
+    transform: translateY(-50%) scale(0.85);
+    left: 12px;
+    color: $primary-color;
+    font-weight: 500;
+  }
+
+  .input-field.ng-invalid.ng-touched:not(:focus) ~ .input-label {
+    color: $error-color;
+  }
+
+  .password-toggle-btn {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: none;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    color: $text-muted;
+    padding: 4px;
+    transition: color 0.2s ease;
+
+    &:hover {
+      color: $text-main;
+    }
+
+    svg {
+      animation: iconPop 0.2s ease-in-out;
+    }
+  }
+}
+
+.login-button-wrapper {
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+
+  .login-button {
+    width: 250px;
+    padding: 16px;
+    margin: 0px;
+    background-color: $primary-color;
+    color: $bg-white;
+    border: none;
+    border-radius: 8px;
+    font-size: 24px;
+    font-family: "Limelight", cursive;
+    font-weight: 800;
+    cursor: pointer;
+    transition:
+      background-color 0.2s ease-in-out,
+      opacity 0.2s ease-in-out;
+
+    &:hover:not(:disabled) {
+      background-color: rgba($color: #48bb78, $alpha: 1.0);
+    }
+
+    &:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  }
+}
+
+.register-link-wrapper {
+  text-align: center;
+
+  .register-link {
+    color: $text-muted;
+    font-size: 14px;
+
+    .register-text {
+      color: $primary-color;
+      font-weight: bold;
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.back-button-wrapper {
+  .back-button {
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+    text-decoration: none;
+    gap: 5px;
+    color: $text-main;
+    border: 1px solid $bg-main;
+    padding: 8px 12px;
+    border-radius: 8px;
+    margin: 30px 0px;
+    transition: 0.2s ease-in-out;
+
+    &:hover {
+      background-color: $text-main;
+      color: $bg-white;
+    }
+  }
+}
