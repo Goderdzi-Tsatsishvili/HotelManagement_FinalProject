@@ -2,9 +2,9 @@
   <Project Path="docker-compose.dcproj">
     <Build />
   </Project>
-  <Project Path="HotelManagement.API/HotelManagement.API.csproj" />
-  <Project Path="HotelManagement.Application/HotelManagement.Application.csproj" />
-  <Project Path="HotelManagement.Domain/HotelManagement.Domain.csproj" />
-  <Project Path="HotelManagement.Infrastructure/HotelManagement.Infrastructure.csproj" />
-  <Project Path="HotelManagement.Test/HotelManagement.Test.csproj" Id="58c079ee-adee-4419-a756-937a47f9188b" />
+  <Project Path="HotelManagement-Api/HotelManagement.API/HotelManagement.API.csproj" />
+  <Project Path="HotelManagement-Api/HotelManagement.Application/HotelManagement.Application.csproj" />
+  <Project Path="HotelManagement-Api/HotelManagement.Domain/HotelManagement.Domain.csproj" />
+  <Project Path="HotelManagement-Api/HotelManagement.Infrastructure/HotelManagement.Infrastructure.csproj" />
+  <Project Path="HotelManagement-Api/HotelManagement.Test/HotelManagement.Test.csproj" />
 </Solution>

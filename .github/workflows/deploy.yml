@@ -28,9 +28,17 @@ jobs:
         uses: docker/build-push-action@v5
         with:
           context: .
-          file: ./HotelManagement.API/Dockerfile
+          file: ./HotelManagement-Api/HotelManagement.API/Dockerfile
           push: true
           tags: ghcr.io/goderdzi-tsatsishvili/hotelmanagement_finalproject/api:latest
+
+      - name: Build and Push Frontend Docker Image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./HotelManagement-Client/HMS-Client
+          file: ./HotelManagement-Client/HMS-Client/Dockerfile
+          push: true
+          tags: ghcr.io/goderdzi-tsatsishvili/hotelmanagement_finalproject/client:latest
 
   deploy:
     needs: build-and-push
