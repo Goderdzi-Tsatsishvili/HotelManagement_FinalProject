@@ -1,0 +1,159 @@
+<div class="room-page-container">
+  @if (hotelId()) {
+    <a class="back-button" [routerLink]="['/hotels', hotelId()]">
+      &larr; Back to Hotel Details
+    </a>
+  }
+
+  <div class="list-header-row">
+    <h1 class="page-header">Available Rooms</h1>
+    <button
+      type="button"
+      class="filter-popup-trigger action-btn"
+      (click)="toggleFilters()"
+    >
+      {{ showFilters() ? 'Close Filters' : 'Advanced Search' }}
+    </button>
+  </div>
+
+  @if (showFilters()) {
+    <div
+      class="filter-popup-overlay"
+      (click)="closeFilters()"
+    >
+      <div
+        class="filter-popup-content card-styled"
+        (click)="$event.stopPropagation()"
+      >
+        <h3 class="filter-title">Filter Rooms</h3>
+
+        <div class="filter-form-field">
+          <div class="slider-header-row">
+            <label for="maxPriceSlider">Max Price per Night</label>
+            <span class="slider-value-display">
+              {{ maxPriceFilter() ? '$' + maxPriceFilter() : 'Any price' }}
+            </span>
+          </div>
+          <input
+            id="maxPriceSlider"
+            type="range"
+            min="50"
+            max="1000"
+            step="25"
+            class="price-slider"
+            [value]="maxPriceFilter() ?? 1000"
+            (input)="onMaxPriceChange($event)"
+          />
+          <div class="slider-limits">
+            <span>$50</span>
+            <span>$1,000+</span>
+          </div>
+        </div>
+
+        <div class="filter-form-field">
+          <label for="availabilityDateInput">Check Availability Date</label>
+          <input
+            id="availabilityDateInput"
+            type="date"
+            [value]="dateFilter()"
+            (input)="onDateChange($event)"
+          />
+        </div>
+
+        <div class="filter-popup-actions">
+          <button
+            type="button"
+            class="apply-filters-btn action-btn"
+            (click)="applyFilters()"
+          >
+            Apply Filters
+          </button>
+          <button
+            type="button"
+            class="clear-filters-link"
+            (click)="clearFilters()"
+          >
+            Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="room-grid">
+    @if (rooms().length > 0) {
+      @for (room of rooms(); track room.id) {
+        <div
+          class="room-card"
+          (click)="goToRoomDetails(room.id)"
+        >
+          <div class="room-info">
+            <div class="room-images">
+              @if (room.roomImages?.length) {
+                <img
+                  [src]="room.roomImages![0].url"
+                  [alt]="'Room ' + room.name"
+                  class="room-card-image"
+                />
+              } @else {
+                <p class="image-placeholder">No image available</p>
+              }
+            </div>
+            <div class="card-info">
+              <h2 class="info-item room-title">
+                {{ room.name }}
+              </h2>
+              <p class="info-item room-price">
+                Price: <strong>${{ room.price }}</strong> / night
+              </p>
+              <p class="info-item room-description">
+                <strong>Description:</strong> {{ room.description }}
+              </p>
+            </div>
+          </div>
+
+          @let currentHotel = hotel();
+          @if (currentHotel && authService.canEditHotelAndRoom(currentHotel)) {
+            <div class="room-card-actions" (click)="$event.stopPropagation()">
+              <button
+                type="button"
+                class="edit-room-btn action-btn"
+                (click)="goToEditRoom(room.id, $event)"
+              >
+                Edit Room
+              </button>
+            </div>
+          }
+        </div>
+      }
+    } @else {
+      <p class="no-rooms-placeholder">
+        No rooms found for this hotel matching your criteria.
+      </p>
+    }
+  </div>
+
+  <div class="pagination-bar">
+    <button
+      type="button"
+      class="page-button"
+      [disabled]="pageNumber() <= 1"
+      (click)="previousPage()"
+    >
+      Previous
+    </button>
+
+    <span class="page-indicator">
+      Page {{ pageNumber() }} of {{ totalPages() }}
+    </span>
+
+    <button
+      type="button"
+      class="page-button"
+      [disabled]="pageNumber() >= totalPages()"
+      (click)="nextPage()"
+    >
+      Next
+    </button>
+  </div>
+</div>

@@ -1,0 +1,175 @@
+<div class="hotel-page-container">
+  <div class="list-header-row">
+    <h1 class="page-header">Hotels</h1>
+    <button
+      type="button"
+      class="filter-popup-trigger action-btn"
+      (click)="toggleFilters()"
+    >
+      {{ showFilters() ? 'Close Filters' : 'Advanced Search' }}
+    </button>
+  </div>
+
+  @if (showFilters()) {
+    <div
+      class="filter-popup-overlay"
+      (click)="closeFilters()"
+    >
+      <div
+        class="filter-popup-content card-styled"
+        (click)="$event.stopPropagation()"
+      >
+        <h3 class="filter-title">Filter Search</h3>
+
+        <div class="filter-form-field">
+          <label for="countryFilterInput">Country (optional)</label>
+          <input
+            id="countryFilterInput"
+            type="text"
+            placeholder="Enter Country..."
+            [value]="countryFilter()"
+            (input)="onCountryFilterChange($event)"
+          />
+        </div>
+
+        <div class="filter-form-field">
+          <label for="cityFilterInput">City (optional)</label>
+          <input
+            id="cityFilterInput"
+            type="text"
+            placeholder="Enter City..."
+            [value]="cityFilter()"
+            (input)="onCityFilterChange($event)"
+          />
+        </div>
+
+        <div class="filter-form-field rating-filter">
+          <div class="rating-label-row">
+            <label>Minimum Rating</label>
+            @if (ratingFilter() > 0) {
+              <span class="selected-rating-readout">{{ ratingFilter() }} ★+</span>
+            }
+          </div>
+
+          <div class="rating-select half-star-rating" role="group" aria-label="Minimum Rating">
+            @for (star of stars; track star) {
+              <div class="star-slot">
+                <div class="star-glyph-wrap">
+                  <span class="star-base">★</span>
+                  <span
+                    class="star-fill"
+                    [style.width.%]="getStarFillPercent(star)"
+                  >★</span>
+                </div>
+
+                <button
+                  type="button"
+                  class="star-half-hit star-half-left"
+                  [attr.aria-label]="'Minimum rating ' + (star - 0.5) + ' stars'"
+                  (click)="setRating(star - 0.5)"
+                ></button>
+
+                <button
+                  type="button"
+                  class="star-half-hit star-half-right"
+                  [attr.aria-label]="'Minimum rating ' + star + ' stars'"
+                  (click)="setRating(star)"
+                ></button>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="filter-popup-actions">
+          <button
+            type="button"
+            class="apply-filters-btn action-btn"
+            (click)="applyFilters()"
+          >
+            Apply Filters
+          </button>
+          <button
+            type="button"
+            class="clear-filters-link"
+            (click)="clearFilters()"
+          >
+            Clear All
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <div class="hotel-grid">
+    @if (hotels().length > 0) {
+      @for (hotel of hotels(); track hotel.id) {
+        @let mainImage = getMainHotelImage(hotel);
+        <div
+          class="hotel-card"
+          (click)="goToHotelDetails(hotel.id)"
+        >
+          <div class="hotel-info">
+            <div class="hotel-images">
+              @if (mainImage) {
+                <img
+                  [src]="mainImage.url"
+                  [alt]="hotel.name"
+                  class="hotel-card-image"
+                />
+              } @else {
+                <p class="image-placeholder">No image available</p>
+              }
+            </div>
+            <div class="card-info">
+              <h1 class="info-item hotel-name">{{ hotel.name }}</h1>
+              <p class="info-item hotel-rating">Rating: {{ hotel.rating }}</p>
+              <p class="info-item hotel-country">Country: {{ hotel.country }}</p>
+              <p class="info-item hotel-city">City: {{ hotel.city }}</p>
+              <p class="info-item hotel-address">Address: {{ hotel.address }}</p>
+            </div>
+          </div>
+
+          @if (authService.canEditHotelAndRoom(hotel)) {
+            <div class="hotel-card-actions" (click)="$event.stopPropagation()">
+              <button
+                type="button"
+                class="action-btn edit-hotel-btn"
+                (click)="goToEditHotel(hotel.id, $event)"
+              >
+                Edit
+              </button>
+            </div>
+          }
+        </div>
+      }
+    } @else {
+      <p class="no-hotels-placeholder">
+        No hotels found. Try adjusting your filters.
+      </p>
+    }
+  </div>
+
+  <div class="pagination-bar">
+    <button
+      type="button"
+      class="page-button"
+      [disabled]="pageNumber() <= 1"
+      (click)="previousPage()"
+    >
+      Previous
+    </button>
+
+    <span class="page-indicator">
+      Page {{ pageNumber() }} of {{ totalPages() }}
+    </span>
+
+    <button
+      type="button"
+      class="page-button"
+      [disabled]="pageNumber() >= totalPages()"
+      (click)="nextPage()"
+    >
+      Next
+    </button>
+  </div>
+</div>

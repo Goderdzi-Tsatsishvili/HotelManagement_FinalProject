@@ -1,0 +1,156 @@
+$bg-main: #293c4a;
+$bg-highlight: #365162;
+$text-main: #b8c0c5;
+
+.sidebar-container {
+  height: 100vh;
+  width: 230px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  background-color: $bg-main;
+  user-select: none;
+
+  .company-logo {
+    padding: 0;
+    margin-top: 40px;
+    flex-shrink: 0;
+
+    .logo-image {
+      width: 150px;
+      height: auto;
+      margin-bottom: 20px;
+      display: block;
+    }
+  }
+
+  .sidebar-wrapper {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    justify-content: space-between;
+    flex-direction: column;
+    width: 100%;
+    overflow-y: auto;
+
+    .top-button-group {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+
+      .sidebar-nav {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+
+        .nav-link {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+          box-sizing: border-box;
+          padding: 10px 14px;
+          text-decoration: none;
+          color: $text-main;
+          font-size: 18px;
+          line-height: 1.3;
+          background-color: transparent;
+          border: none;
+          cursor: pointer;
+          text-align: left;
+          transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, padding-left 0.2s ease-in-out;
+
+          svg {
+            flex-shrink: 0;
+          }
+
+          &:hover {
+            background-color: $bg-highlight;
+            padding-left: 18px;
+            color: #ffffff;
+          }
+
+          &.active {
+            background-color: $bg-highlight;
+            color: #ffffff;
+            font-weight: 500;
+            border-left: 3px solid $text-main;
+          }
+        }
+      }
+    }
+
+    .bottom-button-group {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      margin-bottom: 30px;
+      flex-shrink: 0;
+
+      .bottom-button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        box-sizing: border-box;
+        padding: 10px 14px;
+        text-decoration: none;
+        color: $text-main;
+        font-size: 18px;
+        line-height: 1.3;
+        background-color: transparent;
+        border: none;
+        cursor: pointer;
+        text-align: left;
+        transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, padding-left 0.2s ease-in-out;
+
+        svg {
+          flex-shrink: 0;
+        }
+
+        &:hover {
+          background-color: $bg-highlight;
+          padding-left: 18px;
+          color: #ffffff;
+        }
+      }
+
+      .auth-links-group {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+
+        .auth-button {
+          display: flex;
+          align-items: center;
+          gap: 8px;
+          width: 100%;
+          box-sizing: border-box;
+          padding: 10px 14px;
+          text-decoration: none;
+          color: $text-main;
+          font-size: 18px;
+          line-height: 1.3;
+          font-family: inherit;
+          background-color: transparent;
+          border: none;
+          cursor: pointer;
+          text-align: left;
+          transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out, padding-left 0.2s ease-in-out;
+
+          svg {
+            flex-shrink: 0;
+          }
+
+          &:hover {
+            background-color: $bg-highlight;
+            padding-left: 18px;
+            color: #ffffff;
+          }
+        }
+      }
+    }
+  }
+}

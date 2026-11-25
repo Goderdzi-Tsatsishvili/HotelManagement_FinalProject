@@ -1,0 +1,69 @@
+@if (room(); as r) {
+  <div class="room-detail-container">
+    <a
+      [routerLink]="r.hotelId ? ['/hotels', r.hotelId, 'rooms'] : ['/hotels']"
+      class="back-button"
+    >
+      &larr; Back to Rooms
+    </a>
+
+    <div class="gallery-container">
+      <div class="main-image-wrapper">
+        @if (mainImage(); as mainImg) {
+          <img
+            [src]="mainImg"
+            [alt]="'Room ' + (r.name)"
+            class="main-image"
+          />
+        } @else {
+          <div class="image-placeholder">No image available</div>
+        }
+      </div>
+
+      <div class="side-images-grid">
+        @if (sideImages().length > 0) {
+          @for (img of sideImages(); track img.id) {
+            <div class="side-image-wrapper">
+              <img
+                [src]="img.url"
+                [alt]="'Room ' + (r.name)"
+                class="side-image"
+              />
+            </div>
+          }
+        } @else {
+          @for (placeholder of placeholderSlots; track $index) {
+            <div class="side-image-wrapper placeholder-wrapper">
+              <span class="placeholder-text">No image</span>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="details-card">
+      <div class="details-left">
+        <h1 class="room-title">{{ r.name }}</h1>
+
+        <div class="price-tag">
+          <span class="amount">${{ r.price }}</span>
+          <span class="period"> / night</span>
+        </div>
+
+        <a [routerLink]="['/hotels', r.hotelId, 'rooms', r.id, 'reserve']" class="reserve-now-btn">
+          Reserve Room
+        </a>
+      </div>
+
+      <div class="details-right">
+        <h3>Room Description</h3>
+        <p class="description-text">
+          {{
+            r.description ||
+              'Enjoy a comfortable stay featuring modern furnishings, high-speed Wi-Fi, climate control, and premium room service.'
+          }}
+        </p>
+      </div>
+    </div>
+  </div>
+}

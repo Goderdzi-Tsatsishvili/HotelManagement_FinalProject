@@ -2,7 +2,9 @@ services:
   #HMS-API
   hotelmanagement-api:
     container_name: HMS-Api
-    image: ghcr.io/goderdzi-tsatsishvili/hotelmanagement_finalproject/api:latest
+    build:
+      context: .
+      dockerfile: "./HotelManagement-Api/HotelManagement.API/Dockerfile"
     ports:
       - "5010:8080" 
     environment:
@@ -28,6 +30,18 @@ services:
       hotelmanagement-DB:
         condition: service_healthy
       hotelmanagement-redis:
+        condition: service_healthy
+
+  #HMS-CLIENT
+  hotelmanagement-client:
+    container_name: HMS-Client
+    build:
+      context: ./HotelManagement-Client/HMS-Client
+      dockerfile: Dockerfile
+    ports:
+      - "4200:80"
+    depends_on:
+      hotelmanagement-api:
         condition: service_healthy
 
   #HMS-DB

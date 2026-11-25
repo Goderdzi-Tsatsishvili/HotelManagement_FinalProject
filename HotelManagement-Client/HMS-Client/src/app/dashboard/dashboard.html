@@ -1,0 +1,67 @@
+<div class="dashboard-container">
+  <!-- Dashboard Title & Action Row -->
+  <div class="dashboard-header-row">
+    <div>
+      <h1 class="page-header">Dashboard</h1>
+      <p class="sub-header">Quick access to hotels and reservations</p>
+    </div>
+  </div>
+
+  <div class="navigation-cards-row">
+    <div
+      class="nav-card"
+      (click)="goToHotels()"
+    >
+      <div class="nav-card-content">
+        <h3>Hotel Directory</h3>
+        <p>Browse available hotels and view property details.</p>
+      </div>
+      <span class="arrow-icon">&rarr;</span>
+    </div>
+
+    <div
+      class="nav-card"
+      (click)="goToReservations()"
+    >
+      <div class="nav-card-content">
+        <h3>My Reservations</h3>
+        <p>View and manage your existing hotel bookings.</p>
+      </div>
+      <span class="arrow-icon">&rarr;</span>
+    </div>
+  </div>
+
+  <div class="recent-section card-styled">
+    <div class="section-header">
+      <h2>Available Hotels</h2>
+      <a routerLink="/hotels" class="view-all-link">
+        View All &rarr;
+      </a>
+    </div>
+
+    <div class="recent-hotels-list">
+      @if (loading()) {
+        <p class="no-data-text">Loading hotels...</p>
+      } @else if (featuredHotels().length > 0) {
+        @for (hotel of featuredHotels(); track hotel.id) {
+          <div
+            class="recent-hotel-row"
+            (click)="goToHotelDetails(hotel.id)"
+          >
+            <div class="hotel-meta">
+              <span class="hotel-name-text">{{ hotel.name }}</span>
+              <span class="hotel-location-text">
+                {{ hotel.city }}, {{ hotel.country }}
+              </span>
+            </div>
+            @if (hotel.rating !== undefined) {
+              <div class="hotel-rating-badge">★ {{ hotel.rating }}</div>
+            }
+          </div>
+        }
+      } @else {
+        <p class="no-data-text">No hotels available right now.</p>
+      }
+    </div>
+  </div>
+</div>
