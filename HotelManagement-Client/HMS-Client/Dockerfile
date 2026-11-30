@@ -5,9 +5,18 @@ COPY package*.json ./
 RUN npm ci
 
 COPY . .
-RUN npm run build -- --configuration=production
+RUN npm run build
 
-FROM nginx:alpine
-COPY --from=build /app/dist/HMS-Client/browser /usr/share/nginx/html
+RUN mkdir -p /out && \
+    if [ -d /app/dist/*/browser ]; then \
+      cp -r /app/dist/*/browser/. /out/; \
+    else \
+      cp -r /app/dist/*/. /out/; \
+    fi
+
+FROM nginx:alpine AS runtime
+COPY nginx.conf /etc/nginx/conf.d/default.conf
+COPY --from=build /out /usr/share/nginx/html
+
 EXPOSE 80
 CMD ["nginx", "-g", "daemon off;"]
