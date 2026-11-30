@@ -2,8 +2,7 @@ name: Build Container and Deploy to Ubuntu VM
 
 on:
   push:
-    branches:
-      - main
+    branches: ["main"]
   workflow_dispatch:
 
 permissions:
