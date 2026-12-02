@@ -52,7 +52,7 @@ jobs:
           host: ${{ secrets.VM_HOST }}
           username: ${{ secrets.VM_USER }}
           key: ${{ secrets.VM_SSH_KEY }}
-          port: 20809
+          port: 18731
           script: |
             cd ~/app
 
