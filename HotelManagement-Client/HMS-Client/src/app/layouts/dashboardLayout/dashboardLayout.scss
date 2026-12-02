@@ -1,0 +1,15 @@
+$bg-main: #e6efee;
+
+.dashboard-layout {
+  display: flex;
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  padding: 0;
+
+  .dashboard-content {
+    background-color: $bg-main;
+    flex: 1;
+    overflow-y: auto;
+  }
+}

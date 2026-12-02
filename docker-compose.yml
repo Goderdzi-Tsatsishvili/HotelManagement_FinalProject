@@ -30,6 +30,23 @@ services:
       hotelmanagement-redis:
         condition: service_healthy
 
+  #HMS-CLIENT
+  hotelmanagement-client:
+    container_name: HMS-Client
+    image: ghcr.io/goderdzi-tsatsishvili/hotelmanagement_finalproject/client:latest
+    ports:
+      - "4200:80"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:80/ || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 15
+      start_period: 30s
+    restart: always
+    depends_on:
+      hotelmanagement-api:
+        condition: service_healthy
+
   #HMS-DB
   hotelmanagement-DB:
     container_name: HMS-DB

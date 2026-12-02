@@ -1,0 +1,84 @@
+<div class="hotel-detail-container">
+  <a class="back-button" routerLink="/hotels">
+    &larr; Back to Hotels
+  </a>
+
+  @if (hotel(); as currentHotel) {
+    <div class="gallery-container">
+    @let mainImage = getMainHotelImage(currentHotel);
+      <div class="main-image-wrapper">
+        @if (mainImage) {
+          <img
+            [src]="mainImage.url"
+            [alt]="currentHotel.name"
+            class="main-image"
+          />
+        } @else {
+          <div class="image-placeholder">No image available</div>
+        }
+      </div>
+
+      <div class="side-images-grid">
+        @if (sideImages().length > 0) {
+          @for (img of sideImages(); track img.id) {
+            <div class="side-image-wrapper">
+              <img
+                [src]="img.url"
+                [alt]="currentHotel.name"
+                class="side-image"
+              />
+            </div>
+          }
+        } @else {
+          @for (placeholder of placeholderSlots; track $index) {
+            <div class="side-image-wrapper placeholder-wrapper">
+              <span class="placeholder-text">No image</span>
+            </div>
+          }
+        }
+      </div>
+    </div>
+
+    <div class="details-card">
+      <div class="details-left">
+        <h1 class="hotel-title">{{ currentHotel.name }}</h1>
+
+        <div class="rating-row">
+          <span class="rating-label">Rating: {{ currentHotel.rating }}</span>
+          <span class="stars">
+            {{ getFilledStars(currentHotel.rating) }}{{ getEmptyStars(currentHotel.rating) }}
+          </span>
+        </div>
+
+        <div class="info-group">
+          <p>
+            <strong>Country:</strong> {{ currentHotel.country }}
+          </p>
+          <p>
+            <strong>City:</strong> {{ currentHotel.city }}
+          </p>
+          <p>
+            <strong>Address:</strong> {{ currentHotel.address }}
+          </p>
+        </div>
+
+        <a
+          [routerLink]="['/hotels', currentHotel.id, 'rooms']"
+          class="book-now-btn"
+        >
+          View Rooms
+        </a>
+      </div>
+
+      <div class="details-right">
+        <h3>Description</h3>
+        <p class="description-text">
+          {{
+            currentHotel.description ||
+              'Experience world-class hospitality, luxurious amenities, and exceptional service in the heart of the city.'
+          }}
+        </p>
+      </div>
+    </div>
+  }
+</div>

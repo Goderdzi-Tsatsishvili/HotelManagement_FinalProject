@@ -1,0 +1,148 @@
+<div class="create-room-page">
+  <div class="page-header">
+    <h1>Create Room</h1>
+    <p class="subtitle">Add a new room and upload room images.</p>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error" role="alert">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (successMessage()) {
+    <div class="alert alert-success" role="status">
+      {{ successMessage() }}
+    </div>
+  }
+
+  <form [formGroup]="roomForm" (ngSubmit)="onSubmit()" class="room-form" novalidate>
+    <section class="form-section">
+      <h2>Room Details</h2>
+
+      <div class="form-grid">
+        @if (!routeHotelId()) {
+          <div class="form-field full-width">
+            <label for="hotelId">Hotel *</label>
+            <select id="hotelId" formControlName="hotelId" [disabled]="isLoadingHotels()">
+              <option [ngValue]="null" disabled>
+                {{ isLoadingHotels() ? 'Loading hotels...' : 'Select a hotel' }}
+              </option>
+              @for (hotel of hotels(); track hotel.id) {
+                <option [ngValue]="hotel.id">
+                  {{ hotel.name }} ({{ hotel.city }}, {{ hotel.country }})
+                </option>
+              }
+            </select>
+            @if (roomForm.controls.hotelId.touched && roomForm.controls.hotelId.invalid) {
+              <span class="field-error">Please select a hotel.</span>
+            }
+          </div>
+        }
+
+        <div class="form-field">
+          <label for="name">Name *</label>
+          <input
+            id="name"
+            type="text"
+            formControlName="name"
+            placeholder="e.g. Deluxe King Suite"
+          />
+          @if (roomForm.controls.name.touched && roomForm.controls.name.invalid) {
+            <span class="field-error">
+              @if (roomForm.controls.name.hasError('required')) {
+                Room name is required.
+              } @else if (roomForm.controls.name.hasError('minlength')) {
+                Room name must be at least 2 characters.
+              }
+            </span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="price">Price *</label>
+          <input
+            id="price"
+            type="number"
+            step="0.01"
+            min="0"
+            formControlName="price"
+            placeholder="e.g. 120"
+          />
+          @if (roomForm.controls.price.touched && roomForm.controls.price.invalid) {
+            <span class="field-error">Enter a valid price (0 or greater).</span>
+          }
+        </div>
+
+        <div class="form-field full-width">
+          <label for="description">Description *</label>
+          <textarea
+            id="description"
+            rows="4"
+            formControlName="description"
+            placeholder="Describe bed setup, room features, and amenities..."
+          ></textarea>
+          @if (roomForm.controls.description.touched && roomForm.controls.description.invalid) {
+            <span class="field-error">Description is required.</span>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="form-section">
+      <h2>Room Images</h2>
+
+      <div class="form-grid">
+        <div class="form-field full-width">
+          <label for="roomImages">Images *</label>
+          <input
+            id="roomImages"
+            type="file"
+            class="file-input"
+            accept="image/*"
+            multiple
+            (change)="onFilesSelected($event)"
+          />
+
+          @if (selectedFiles().length > 0) {
+            <ul class="file-list">
+              @for (file of selectedFiles(); track file.name + file.size + file.lastModified + $index; let i = $index) {
+                <li class="file-item">
+                  <label class="main-radio-label">
+                    <input
+                      type="radio"
+                      name="mainRoomImage"
+                      [checked]="mainImageIndex() === i"
+                      (change)="setMainImage(i)"
+                    />
+                    <span>Main</span>
+                  </label>
+
+                  <span class="file-name">{{ file.name }}</span>
+
+                  <button
+                    type="button"
+                    class="remove-file-btn"
+                    (click)="removeFile(i)"
+                    aria-label="Remove image"
+                  >
+                    &times;
+                  </button>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      </div>
+    </section>
+
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" (click)="onCancel()" [disabled]="isSubmitting()">
+        Cancel
+      </button>
+      <button type="submit" class="btn-primary" [disabled]="isSubmitting()">
+        {{ isSubmitting() ? 'Creating...' : 'Create Room' }}
+      </button>
+    </div>
+  </form>
+</div>

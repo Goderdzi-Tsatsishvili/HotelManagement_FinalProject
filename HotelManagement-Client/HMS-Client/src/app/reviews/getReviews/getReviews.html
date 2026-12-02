@@ -1,0 +1,255 @@
+<div class="reviews-page-container">
+  <div class="reviews-header-row">
+    <h1 class="page-header">My Reviews</h1>
+    <a [routerLink]="['/hotels/reservations']" class="back-btn">
+      &larr; Back to Reservations
+    </a>
+  </div>
+
+  @if (successMessage(); as msg) {
+    <div class="success-banner" role="status">{{ msg }}</div>
+  }
+
+  @if (errorMessage(); as err) {
+    <div class="error-banner" role="alert">{{ err }}</div>
+  }
+
+  <section class="reviews-form-card filters-card">
+    <h2 class="section-title">Filter &amp; Sort Reviews</h2>
+
+    <div class="form-grid-three">
+      <div class="form-field">
+        <label for="filterRoomId">Room ID</label>
+        <input
+          id="filterRoomId"
+          type="number"
+          min="1"
+          [value]="roomIdFilter()"
+          (input)="onRoomIdFilterChange($event)"
+          placeholder="Any room ID"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="filterMinRating">Minimum Rating</label>
+        <select
+          id="filterMinRating"
+          [value]="minRatingFilter()"
+          (change)="onMinRatingFilterChange($event)"
+        >
+          <option [ngValue]="0">All ratings</option>
+          <option [ngValue]="4.5">4.5+ stars</option>
+          <option [ngValue]="4">4.0+ stars</option>
+          <option [ngValue]="3.5">3.5+ stars</option>
+          <option [ngValue]="3">3.0+ stars</option>
+          <option [ngValue]="2">2.0+ stars</option>
+          <option [ngValue]="1">1.0+ stars</option>
+        </select>
+      </div>
+
+      <div class="form-field">
+        <label for="sortReviewsBy">Sort By</label>
+        <select
+          id="sortReviewsBy"
+          [value]="sortBy()"
+          (change)="onSortByChange($event)"
+        >
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="highest">Highest Rating</option>
+          <option value="lowest">Lowest Rating</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button
+        type="button"
+        class="secondary-btn"
+        (click)="onResetFilters()"
+        [disabled]="loading()"
+      >
+        Reset Filters
+      </button>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="status-card">Loading your reviews...</div>
+  } @else if (reviews().length === 0) {
+    <div class="status-card">
+      <p>You haven't submitted any reviews matching your current criteria.</p>
+      <a [routerLink]="['/hotels/reservations']" class="primary-btn">
+        View My Reservations
+      </a>
+    </div>
+  } @else {
+    <div class="reviews-grid">
+      @for (review of reviews(); track review.id) {
+        <article class="summary-card review-item-card">
+          <div class="summary-body">
+            <div class="review-card-top">
+              <div>
+                <h2 class="summary-title">Review #{{ review.id }}</h2>
+                <p class="review-subtitle">
+                  <span>Room #{{ review.roomId }}</span>
+                  @if (review.createdAt) {
+                    <span> &bull; {{ review.createdAt | date: 'mediumDate' }}</span>
+                  }
+                </p>
+              </div>
+
+              <span class="rating-badge" aria-label="Rating {{ review.rating }} out of 5">
+                &#9733; {{ review.rating | number: '1.1-1' }} / 5
+              </span>
+            </div>
+
+            <div class="review-comment-box">
+              <p class="review-comment">{{ review.comment }}</p>
+            </div>
+
+            <div class="card-actions">
+              <button
+                type="button"
+                class="primary-btn"
+                (click)="openEditModal(review)"
+              >
+                Edit Review
+              </button>
+
+              <button
+                type="button"
+                class="secondary-btn"
+                (click)="onDeleteReview(review.id)"
+                [disabled]="deletingId() === review.id"
+              >
+                @if (deletingId() === review.id) {
+                  <span>Deleting...</span>
+                } @else {
+                  <span>Delete</span>
+                }
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="pagination-bar">
+      <span class="pagination-info">
+        Page {{ currentPage() }}
+        @if (totalPages() > 0) {
+          <span>of {{ totalPages() }}</span>
+        }
+        @if (totalCount() !== undefined) {
+          <span>({{ totalCount() }} total)</span>
+        }
+      </span>
+
+      <div class="pagination-buttons">
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="onPageChange(currentPage() - 1)"
+          [disabled]="loading() || currentPage() <= 1"
+        >
+          &larr; Previous
+        </button>
+
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="onPageChange(currentPage() + 1)"
+          [disabled]="loading() || (totalPages() > 0 && currentPage() >= totalPages())"
+        >
+          Next &rarr;
+        </button>
+      </div>
+    </div>
+  }
+
+  @if (activeEditReview(); as targetReview) {
+    <div class="modal-backdrop" (click)="closeEditModal()">
+      <div
+        class="modal-card card-styled"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editReviewModalTitle"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-header">
+          <div>
+            <h2 id="editReviewModalTitle" class="section-title">
+              Edit Review — #{{ targetReview.id }}
+            </h2>
+            <p class="modal-subtitle">Room #{{ targetReview.roomId }}</p>
+          </div>
+          <button
+            type="button"
+            class="close-modal-btn"
+            aria-label="Close edit review modal"
+            [disabled]="editSubmitting()"
+            (click)="closeEditModal()"
+          >
+            &times;
+          </button>
+        </div>
+
+        @if (editError(); as edErr) {
+          <p class="error-banner" role="alert">{{ edErr }}</p>
+        }
+
+        <form class="review-modal-form" [formGroup]="editReviewForm" (ngSubmit)="submitEditReview()" novalidate>
+          <div class="form-field">
+            <label for="editReviewRating">Rating (0.5 - 5) *</label>
+            <input
+              id="editReviewRating"
+              type="number"
+              min="0.5"
+              max="5"
+              step="0.5"
+              formControlName="rating"
+            />
+            @if (editReviewForm.controls.rating.touched && editReviewForm.controls.rating.invalid) {
+              <span class="field-error">
+                Please enter a valid rating between 0.5 and 5 (e.g., 3.5, 4.5).
+              </span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="editReviewComment">Comment *</label>
+            <textarea
+              id="editReviewComment"
+              rows="4"
+              formControlName="comment"
+              placeholder="Update your review comment..."
+            ></textarea>
+            @if (editReviewForm.controls.comment.touched && editReviewForm.controls.comment.invalid) {
+              <span class="field-error">A comment is required.</span>
+            }
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="secondary-btn"
+              [disabled]="editSubmitting()"
+              (click)="closeEditModal()"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="primary-btn"
+              [disabled]="editSubmitting() || editReviewForm.invalid"
+            >
+              {{ editSubmitting() ? 'Saving...' : 'Save Changes' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

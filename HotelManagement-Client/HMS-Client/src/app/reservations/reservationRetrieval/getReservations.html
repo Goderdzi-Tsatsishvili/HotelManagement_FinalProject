@@ -1,0 +1,372 @@
+<div class="reservation-page-container">
+  <div class="reservation-header-row">
+    <h1 class="page-header">My Reservations</h1>
+    <a [routerLink]="['/hotels']" class="back-btn"> &larr; Back to Hotels </a>
+  </div>
+
+  @if (successMessage(); as msg) {
+    <div class="success-banner" role="status">{{ msg }}</div>
+  }
+
+  @if (errorMessage(); as err) {
+    <div class="error-banner" role="alert">{{ err }}</div>
+  }
+
+  <section class="reservation-form-card filters-card">
+    <h2 class="section-title">Filters &amp; Sorting</h2>
+
+    <div class="form-grid-four">
+      <div class="form-field">
+        <label for="filterHotelId">Hotel Name</label>
+        <input
+          id="filterHotelId"
+          type="text"
+          [value]="hotelNameFilter()"
+          (input)="onHotelNameFilterChange($event)"
+          placeholder="Any hotel"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="filterRoomId">Room Name</label>
+        <input
+          id="filterRoomId"
+          type="text"
+          [value]="roomNameFilter()"
+          (input)="onRoomNameFilterChange($event)"
+          placeholder="Any room"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="filterDate">Date</label>
+        <input
+          id="filterDate"
+          type="date"
+          [value]="query().date ?? ''"
+          (change)="onDateFilterChange($event)"
+        />
+      </div>
+
+      <div class="form-field">
+        <label for="filterStatus">Status</label>
+        <select
+          id="filterStatus"
+          [value]="statusFilterValue()"
+          (change)="onStatusFilterChange($event)"
+        >
+          <option value="all">All reservations</option>
+          <option value="Upcoming">Upcoming</option>
+          <option value="Active">Active</option>
+          <option value="Completed">Completed</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="secondary-btn" (click)="onResetFilters()" [disabled]="loading()">
+        Reset Filters
+      </button>
+    </div>
+  </section>
+
+  @if (loading()) {
+    <div class="status-card">Loading reservations...</div>
+  } @else if (reservations().length === 0) {
+    <div class="status-card">
+      <p>No reservations found matching your current criteria.</p>
+      <a [routerLink]="['/hotels']" class="back-btn"> Browse Hotels </a>
+    </div>
+  } @else {
+    <div class="reservations-grid">
+      @for (res of reservations(); track res.id) {
+        @let resolvedRoomId = res.roomId;
+        <article
+          class="summary-card reservation-item-card clickable-card"
+          (click)="toggleEditReservationModal(res)"
+        >
+          <div class="summary-body">
+            <div class="reservation-card-top">
+              <h2 class="summary-title">Reservation #{{ res.id }}</h2>
+              @if (res.status) {
+                <span class="status-pill">{{ res.status }}</span>
+              }
+            </div>
+
+            <div class="summary-breakdown">
+              <div class="summary-row">
+                <span>Check-in</span>
+                <span>{{ res.checkInDate | date: 'mediumDate' }}</span>
+              </div>
+
+              <div class="summary-row">
+                <span>Check-out</span>
+                <span>{{ res.checkOutDate | date: 'mediumDate' }}</span>
+              </div>
+
+              <div class="summary-row">
+                <span>Status</span>
+                <span>{{ res.status }}</span>
+              </div>
+
+              <div class="summary-row">
+                <span>Nights</span>
+                <span>{{ getNightsCount(res.checkInDate, res.checkOutDate) }}</span>
+              </div>
+            </div>
+
+            <div class="card-actions" (click)="$event.stopPropagation()">
+              @if (resolvedRoomId != null && +resolvedRoomId > 0) {
+                <button
+                  type="button"
+                  class="leave-review-btn"
+                  (click)="openReviewModal(res)"
+                >
+                  Leave a Review
+                </button>
+              }
+
+              <button
+                type="button"
+                class="secondary-btn"
+                (click)="onCancelReservation(res.id)"
+                [disabled]="cancellingId() === res.id"
+              >
+                @if (cancellingId() === res.id) {
+                  <span>Cancelling...</span>
+                } @else {
+                  <span>Cancel Reservation</span>
+                }
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <div class="pagination-bar">
+      <span class="pagination-info">
+        Page {{ currentPage() }}
+        @if (totalPages() > 0) {
+          <span>of {{ totalPages() }}</span>
+        }
+        @if (totalCount() !== undefined) {
+          <span>({{ totalCount() }} total)</span>
+        }
+      </span>
+
+      <div class="pagination-buttons">
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="onPageChange(currentPage() - 1)"
+          [disabled]="loading() || currentPage() <= 1"
+        >
+          &larr; Previous
+        </button>
+
+        <button
+          type="button"
+          class="secondary-btn"
+          (click)="onPageChange(currentPage() + 1)"
+          [disabled]="loading() || (totalPages() > 0 && currentPage() >= totalPages())"
+        >
+          Next &rarr;
+        </button>
+      </div>
+    </div>
+  }
+
+  <!-- Edit Check-in / Check-out Dates Popup Modal -->
+  @if (activeEditReservation(); as targetEditRes) {
+    <div
+      class="modal-backdrop"
+      tabindex="-1"
+      (click)="closeEditReservationModal()"
+      (keydown.escape)="closeEditReservationModal()"
+    >
+      <div
+        class="modal-card card-styled"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="editReservationModalTitle"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-header">
+          <div>
+            <h2 id="editReservationModalTitle" class="section-title">
+              Edit Dates — Reservation #{{ targetEditRes.id }}
+            </h2>
+            <p class="modal-subtitle">
+              Update your check-in and check-out dates
+            </p>
+          </div>
+          <button
+            type="button"
+            class="close-modal-btn"
+            aria-label="Close edit reservation modal"
+            [disabled]="editSubmitting()"
+            (click)="closeEditReservationModal()"
+          >
+            &times;
+          </button>
+        </div>
+
+        @if (editError(); as edErr) {
+          <p class="error-banner" role="alert">{{ edErr }}</p>
+        }
+
+        <form
+          class="review-modal-form"
+          [formGroup]="editDatesForm"
+          (ngSubmit)="submitEditReservation()"
+          novalidate
+        >
+          <div class="form-field">
+            <label for="editCheckInDate">Check-in Date *</label>
+            <input
+              id="editCheckInDate"
+              type="date"
+              formControlName="checkInDate"
+            />
+            @if (editDatesForm.controls.checkInDate.touched && editDatesForm.controls.checkInDate.invalid) {
+              <span class="field-error">Check-in date is required.</span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="editCheckOutDate">Check-out Date *</label>
+            <input
+              id="editCheckOutDate"
+              type="date"
+              formControlName="checkOutDate"
+            />
+            @if (editDatesForm.controls.checkOutDate.touched && editDatesForm.controls.checkOutDate.invalid) {
+              <span class="field-error">Check-out date is required.</span>
+            }
+          </div>
+
+          @if (
+            editDatesForm.controls.checkInDate.value &&
+            editDatesForm.controls.checkOutDate.value &&
+            getNightsCount(editDatesForm.controls.checkInDate.value, editDatesForm.controls.checkOutDate.value) <= 0
+          ) {
+            <span class="field-error">Check-out date must be after check-in date.</span>
+          }
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="secondary-btn"
+              [disabled]="editSubmitting()"
+              (click)="closeEditReservationModal()"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="leave-review-btn"
+              [disabled]="editSubmitting() || editDatesForm.invalid"
+            >
+              {{ editSubmitting() ? 'Saving...' : 'Save Dates' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+
+  <!-- Leave a Review Popup Modal -->
+  @if (activeReviewReservation(); as targetRes) {
+    <div
+      class="modal-backdrop"
+      tabindex="-1"
+      (click)="closeReviewModal()"
+      (keydown.escape)="closeReviewModal()"
+    >
+      <div
+        class="modal-card card-styled"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="reviewModalTitle"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="modal-header">
+          <div>
+            <h2 id="reviewModalTitle" class="section-title">
+              Leave a Review — Reservation #{{ targetRes.id }}
+            </h2>
+            @if (targetRes.roomName) {
+              <p class="modal-subtitle">Room: {{ targetRes.roomName }}</p>
+            }
+          </div>
+          <button
+            type="button"
+            class="close-modal-btn"
+            aria-label="Close review modal"
+            [disabled]="reviewSubmitting()"
+            (click)="closeReviewModal()"
+          >
+            &times;
+          </button>
+        </div>
+
+        @if (reviewError(); as revErr) {
+          <p class="error-banner" role="alert">{{ revErr }}</p>
+        }
+
+        <form class="review-modal-form" [formGroup]="reviewForm" (ngSubmit)="submitReview()" novalidate>
+          <div class="form-field">
+            <label for="reviewRating">Rating (0.5 - 5) *</label>
+            <input
+              id="reviewRating"
+              type="number"
+              min="0.5"
+              max="5"
+              step="0.5"
+              formControlName="rating"
+            />
+            @if (reviewForm.controls.rating.touched && reviewForm.controls.rating.invalid) {
+              <span class="field-error">
+                Please enter a valid rating between 0.5 and 5 (e.g., 3.5, 4.5).
+              </span>
+            }
+          </div>
+
+          <div class="form-field">
+            <label for="reviewComment">Comment *</label>
+            <textarea
+              id="reviewComment"
+              rows="4"
+              formControlName="comment"
+              placeholder="Share your experience with this room..."
+            ></textarea>
+            @if (reviewForm.controls.comment.touched && reviewForm.controls.comment.invalid) {
+              <span class="field-error">A comment is required.</span>
+            }
+          </div>
+
+          <div class="form-actions">
+            <button
+              type="button"
+              class="secondary-btn"
+              [disabled]="reviewSubmitting()"
+              (click)="closeReviewModal()"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="submit"
+              class="leave-review-btn"
+              [disabled]="reviewSubmitting() || reviewForm.invalid"
+            >
+              {{ reviewSubmitting() ? 'Submitting...' : 'Submit Review' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

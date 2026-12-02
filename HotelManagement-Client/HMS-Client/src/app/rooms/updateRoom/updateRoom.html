@@ -1,0 +1,187 @@
+<div class="edit-room-page">
+  <div class="edit-header-row">
+    <div>
+      <h1 class="page-title">Edit Room</h1>
+      @if (roomName()) {
+        <p class="page-subtitle">Updating <strong>{{ roomName() }}</strong></p>
+      }
+    </div>
+
+    <button
+      type="button"
+      class="secondary-btn"
+      [disabled]="submitting()"
+      (click)="cancel()"
+    >
+      Back to Rooms
+    </button>
+  </div>
+
+  @if (loading()) {
+    <div class="status-card">
+      <p>Loading room details...</p>
+    </div>
+  } @else if (loadError()) {
+    <div class="status-card error-banner">
+      <p>{{ loadError() }}</p>
+      <button type="button" class="primary-btn" (click)="reloadRoom()">
+        Retry
+      </button>
+    </div>
+  } @else {
+    <form
+      class="edit-room-form card-styled"
+      [formGroup]="editForm"
+      (ngSubmit)="onSubmit()"
+      novalidate
+    >
+      @if (submitError()) {
+        <div class="alert alert-error" role="alert">
+          {{ submitError() }}
+        </div>
+      }
+
+      @if (submitSuccess()) {
+        <div class="alert alert-success" role="status">
+          {{ submitSuccess() }}
+        </div>
+      }
+
+      <div class="form-grid">
+        <div class="form-field full-width">
+          <label for="roomNameInput">Room Name / Number *</label>
+          <input
+            id="roomNameInput"
+            type="text"
+            formControlName="name"
+            placeholder="Enter room name or number"
+          />
+          @if (editForm.controls.name.touched && editForm.controls.name.invalid) {
+            <span class="field-error">Room name is required.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="roomPriceInput">Price per Night *</label>
+          <input
+            id="roomPriceInput"
+            type="number"
+            step="0.01"
+            min="0"
+            formControlName="pricePerNight"
+            placeholder="e.g. 120"
+          />
+        </div>
+
+        <div class="form-field full-width">
+          <label for="roomDescriptionInput">Description *</label>
+          <textarea
+            id="roomDescriptionInput"
+            rows="5"
+            formControlName="description"
+            placeholder="Describe the room, bed setup, and amenities..."
+          ></textarea>
+          @if (editForm.controls.description.touched && editForm.controls.description.invalid) {
+            <span class="field-error">Description is required.</span>
+          }
+        </div>
+
+        @if (existingImages().length > 0) {
+          <div class="form-field full-width">
+            <label>
+              Current Images (select images to delete on save)
+              @if (imageIdsToDelete().length > 0) {
+                <span> — {{ imageIdsToDelete().length }} marked for deletion</span>
+              }
+            </label>
+            <div class="existing-images-grid">
+              @for (img of existingImages(); track img.id ?? img.url) {
+                @let isSelectedForDelete = isImageMarkedForDelete(img.id);
+                <div
+                  class="image-preview-item"
+                  [class.is-main]="img.isMain"
+                  [class.marked-for-delete]="isSelectedForDelete"
+                >
+                  <img [src]="img.url" [alt]="roomName() || 'Room image'" />
+                  @if (img.isMain) {
+                    <span class="main-badge">Main</span>
+                  }
+                  @if (img.id != null) {
+                    <button
+                      type="button"
+                      class="delete-img-btn"
+                      (click)="toggleDeleteImage(img.id)"
+                    >
+                      {{ isSelectedForDelete ? 'Keep' : 'Delete' }}
+                    </button>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        }
+
+        <div class="form-field full-width">
+          <label for="roomImagesInput">Add / Replace Images (optional)</label>
+          <input
+            id="roomImagesInput"
+            type="file"
+            accept="image/*"
+            multiple
+            (change)="onFilesSelected($event)"
+          />
+
+          @if (selectedFiles().length > 0) {
+            <div class="main-image-selector">
+              <span class="selector-label">Selected Images (choose Main):</span>
+              <div class="radio-group">
+                @for (file of selectedFiles(); track file.name + '_' + file.size + '_' + file.lastModified) {
+                  <div class="radio-row">
+                    <label class="radio-option">
+                      <input
+                        type="radio"
+                        name="updateMainImage"
+                        [checked]="mainImageIndex() === $index"
+                        (click)="toggleMainImage($index, $event)"
+                      />
+                      <span>{{ file.name }}</span>
+                      @if (mainImageIndex() === $index) {
+                        <span class="inline-main-badge">Main</span>
+                      }
+                    </label>
+                    <button
+                      type="button"
+                      class="remove-queued-btn"
+                      (click)="removeFile($index)"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button
+          type="button"
+          class="secondary-btn"
+          [disabled]="submitting()"
+          (click)="cancel()"
+        >
+          Cancel
+        </button>
+
+        <button
+          type="submit"
+          class="primary-btn"
+          [disabled]="submitting() || editForm.invalid"
+        >
+          {{ submitting() ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+  }
+</div>
